@@ -7,9 +7,168 @@ mark the same snapshots.
 
 | Version | Play | Summary |
 |---|---|---|
+| V4 | `versions/v4/index.html` | Charged attacks, dive bomb, Boredom Storms and Bombs, high score and results screen |
 | V3 | `versions/v3/index.html` | Directional combat: punch, kicks, uppercut, head stomp, block priority, Sword and Super Jump |
 | V2 | `versions/v2/index.html` | 10-round Arcade mode to the Red Castle, new moveset, retro pixel look |
 | V1 | `versions/v1/index.html` | Original prototype |
+
+---
+
+## V4 — Advanced Combat & Environmental Expansion
+
+### Changelog
+**Charged attacks (hold Space).** Pressing Space still throws the quick attack instantly. Keep holding
+to charge, then let go to unleash it. The arrow held *at release* picks the punch, left or right
+kick, or uppercut.
+
+| Attack | Hold | Damage | Extra |
+|---|---:|---:|---|
+| Quick | tap | 5 | unchanged |
+| Partial charge | 0.5 s | 10 | ×1.45 knockback, +0.25 s recovery |
+| Full charge | 1.25 s | 15 (cap) | ×1.9 knockback, +0.40 s recovery, bigger freeze (KAPOW!) |
+
+- **While charging:** you walk at 60% speed.
+- **What cancels a charge:**
+  - Pressing Down cancels it and blocks.
+  - Taking damage cancels it, including environmental damage.
+  - After a cancel, Space has to be pressed again to charge.
+- **Charged attacks never repeat on their own.**
+- **Feedback:** inward-gathering energy, a soft glow that brightens, a small meter above the head
+  (notch = partial, full bar = 15) and a step sound. Full charge has its own chime.
+- **Power-ups:** Blaster charged shots are bigger projectiles, and Sword charges sweep wider. Damage
+  is always 5/10/15/20, with no power-up multipliers.
+
+**Dive bomb (Down, Down in the air, within 0.3 s).**
+- Drops you at 2000 px/s with little steering.
+- One dive per time in the air; it resets when you land.
+- A dive that lands on a head is a normal 20 HP stomp (CRASH!) with a bounce.
+- A miss gives a small dust impact and 0.35 s of landing recovery, with no damage.
+- These never dive:
+  - holding Down
+  - a double-tap on the ground
+  - a second tap that comes too late
+- A single Down still blocks.
+- Touch: double-tap the BLOCK button in the air.
+
+**Boredom Storms** (sustained): swirling black-and-purple vortices on the floor or a platform.
+- 1.2 s fade-in warning with no damage.
+- 5 HP/s while inside, 5–8 s life.
+
+**Boredom Bombs** (sudden):
+- **Warning:** a pulsing purple ring, a shrinking timer ring, a 2–1 countdown and speeding-up
+  beeps for 2 s.
+- **Explosion:** 25 HP and knockback away from the centre, KABOOM! and moderate shake. It hits
+  each character once and can't be blocked.
+- **Residue:** corrupted ground with rising pixel smoke, 10 HP/s for 4 s, then it's gone.
+
+All damage over time is dealt in 0.2 s steps, never per frame. Players and AI both take it.
+
+**Hazard rules:**
+- Total coverage stays at or below 25% of the arena; a single bomb is at or below 8%.
+- Hazards never overlap.
+- At least 2 floors or platforms always stay completely clear.
+- In Round 10, coverage is measured against the platform area, not the screen.
+
+**Hazards by round:**
+
+| Rounds | Storms | Bombs |
+|---|---|---|
+| 1 | none | none |
+| 2 | small and rare | none |
+| 3–4 | small, then moderate | rare |
+| 5–6 | medium, then longer | occasional |
+| 7–8 | more frequent, then larger | more frequent |
+| 9 | up to two at once | frequent |
+| 10 | on the lava, platforms only | on the lava, platforms only |
+
+**Computer opponents** use the same buttons and timings: they hold Space, can be interrupted, and
+double-tap Down.
+- **New per-round settings:**
+  - `charge`: how often they charge.
+  - `dive`: how often they dive-bomb.
+  - `hazard`: the chance they notice a hazard and step out.
+  - `interrupt`: the chance they rush a charging opponent.
+- **Early rounds:** rarely charge, often stand in hazards.
+- **Middle rounds:** charge into openings (stunned targets, landing lag) and occasionally dive.
+- **Late rounds:** interrupt chargers and dive onto heads. In Round 10 they only dive onto someone
+  standing on a platform. They avoid almost every hazard.
+
+**High score.** Final score = round reached × 100 + your own KOs + 100 for clearing Round 10. The
+values are in `CONFIG.score`. Example: defeated in Round 7 with 16 KOs = 716; clearing with 30 KOs
+= 1,130. The best score is saved in localStorage and shown on the menu. Arcade only.
+
+**Results screen** (Game Over and Victory):
+- The final score is the biggest element, with a bar out of 1,200.
+- Personal best.
+- 8 stat tiles: round, KOs, head stomps, dive bombs, charged hits landed, damage dealt, survival
+  time, best round.
+- A new best shows a wobbling NEW HIGH SCORE! badge, a fanfare and confetti.
+- Try Again / Change Character buttons.
+
+**Also:** new KAPOW!/CRASH!/KABOOM! bursts and sounds, a war-drum loop in Round 10, and How to Play
+updated.
+
+### Design decisions to review
+1. **The quick attack fires on press, and the charge builds on hold.** That means a charged attack
+   is always preceded by a quick one. Firing the quick attack on release instead would add delay to
+   every tap, which hurts the "just press Space" experience. The charged hit is a separate swing and
+   its damage stays 10/15.
+2. **Boredom Storms are new in V4.** Your brief calls them existing, but no earlier version had them
+   (the same as in V3), so I built them from the brief's description. I don't have the previous
+   "MushMash Arena" game, so the Boredom Bomb was also designed from your description alone.
+3. **"Intensified music":** the game had no music, so Round 10 now has a simple synthesized
+   war-drum loop. It follows the Sound setting.
+4. **Giant's knockback bonus was removed** (×1.25 → ×1), in the spirit of "no power-up
+   multipliers". It still takes less knockback (×0.7) and has more reach.
+5. **The first Down of a dive is a block,** as the brief requires. A double-tap therefore shows a
+   blink of block before the dive.
+6. **Bombs land near someone's feet 60% of the time,** to punish standing still; otherwise they land
+   on a random floor.
+7. **Charged hits are counted only when they do damage** (blocked ones don't). **Dive bombs** count
+   only dives that land a stomp.
+8. Hazards are kept modest: in simulations they peaked at about 5% coverage, and the player-bot took
+   little hazard damage. They can be made fiercer in `CONFIG.rounds[n].storm/bomb` and `CONFIG.hazards`.
+
+### Testing (headless Chromium, real key presses where it matters)
+**Charging:**
+- A tap deals 5. Holding 0.65 s gives a partial charge, and holding about 1.4 s and releasing
+  deals 15.
+- Charged right kick, charged left kick (target behind) and charged uppercut each deal 10.
+- Getting hit while charging cancels it. Still holding builds no new charge, and releasing does
+  nothing.
+- Down while charging cancels and blocks. Releasing Down while still holding Space doesn't resume
+  the charge.
+
+**Power-ups:** Giant, Sword and Super Jump deal exactly 5 quick and 15 charged. The Blaster's quick
+shot deals 5; its charged-shot test also counted the quick shot fired by the first press, so it
+showed 20.
+
+**Dive bomb:**
+- Down, Down in the air dives; a miss gives landing lag.
+- Holding Down in the air, Down, Down on the ground, and two taps 0.4 s apart do not dive.
+- A dive onto a head deals 20 (stomps +1, dives +1), and a second dive in the same airtime is
+  refused.
+
+**Hazards:**
+- Bomb timeline: 2 s warning with no damage, then exactly 25 once, even through a block. Residue
+  deals about 10/s for 4 s, then disappears.
+- Storm: 15 HP after 4.2 s (1.2 s fade-in, then 5/s).
+
+**Full arcade simulations:**
+- Peak hazard coverage about 5%, and at least 4 floors always clear.
+- The computer opponents used charges in every round and dives from Round 4.
+- Strong bot: rounds 6–8. Average bot: rounds 2–6 (mean about 3.2; V3 was about 3.4).
+- Round 10 started fresh: cleared 3 of 6 attempts by the strong bot and 2 of 6 by the top-preset
+  bot.
+
+**Scores:** 716 and 1,130 match the brief's formula examples. The high score saves, and NEW HIGH
+SCORE! shows.
+
+**Regressions:** castle, champion, game over, Enter-restart, Quick Battle, Versions links, and the
+phone layout of the menu and results screens all pass. No JavaScript errors.
+
+**Not verified:** feel on a real keyboard or touchscreen (especially double-tapping the touch BLOCK
+button), how the new sounds actually sound, and real devices.
 
 ---
 

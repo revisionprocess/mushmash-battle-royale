@@ -82,6 +82,14 @@ a{color:var(--blue)}
 .tile{background:#fff;border:3px solid var(--ink);border-radius:8px;padding:6px 4px;box-shadow:3px 3px 0 var(--ink)}
 .tile b{display:block;font-size:clamp(22px,5vh,36px);line-height:1.1}
 .tile span{font-size:12px;text-transform:uppercase;letter-spacing:.5px;opacity:.8}
+.score{font-size:clamp(44px,11vh,84px);font-weight:900;line-height:1;margin-top:6px;color:#ffdd33;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink)}
+.score small{display:block;font-size:13px;letter-spacing:3px;-webkit-text-stroke:0;text-shadow:none;color:var(--ink)}
+.sbar{height:10px;border:3px solid var(--ink);border-radius:6px;background:#4a3a33;margin:6px auto 0;max-width:420px;overflow:hidden}
+.sbar i{display:block;height:100%;background:linear-gradient(90deg,#ffdd33,#ff7a1a)}
+.bestline{font-weight:900;font-size:clamp(13px,2.4vh,16px);margin-top:4px}
+.newhigh{display:inline-block;margin-top:6px;background:#ffdd33;color:var(--ink);border:3px solid var(--ink);border-radius:6px;padding:2px 12px;font-weight:900;letter-spacing:2px;animation:hs .5s ease-in-out infinite alternate}
+@keyframes hs{from{transform:rotate(-4deg) scale(1)}to{transform:rotate(3deg) scale(1.12)}}
+.tiles.t8 .tile b{font-size:clamp(18px,4vh,28px)}
 .newbest{display:inline-block;margin-top:8px;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:6px;padding:2px 10px;font-weight:900;letter-spacing:2px;transform:rotate(-3deg)}
 table{border-collapse:collapse;font-size:clamp(14px,2.5vh,18px);margin:0 auto}
 th,td{padding:4px 12px;text-align:center}
@@ -126,6 +134,10 @@ tr.win td{background:#fff3b8}
   .big{font-size:22px;margin-top:6px;padding:3px 40px} #rec{margin-top:4px;font-size:11px}
   .vwrap{flex-wrap:nowrap} .wincv{width:100px} .title{font-size:28px} .vbtns{margin-top:8px} .vbtns .big{font-size:20px}
   .tile b{font-size:20px} .tiles{margin-top:6px}
+  .score{font-size:30px;margin-top:0;-webkit-text-stroke:2px var(--ink);text-shadow:2px 2px 0 var(--ink)} .score small{font-size:9px;letter-spacing:2px}
+  .sbar{height:6px;border-width:2px;margin-top:3px} .tiles.t8{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px} .tiles.t8 .tile{padding:3px 1px;box-shadow:2px 2px 0 var(--ink)}
+  .tiles.t8 .tile b{font-size:15px} .tiles.t8 .tile span{font-size:7px;letter-spacing:0;display:block;line-height:1.1}
+  .bestline{font-size:11px;margin-top:2px} .newhigh{margin-top:3px;font-size:11px;padding:0 8px} .wincv{display:none}
   th,td{padding:2px 8px;font-size:14px}
 }
 #rotate{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#173a28;color:#fff;text-align:center;font-size:22px;padding:30px}
@@ -170,6 +182,9 @@ tr.win td{background:#fff3b8}
       <li><span class="k">&uarr;</span> Jump. Press again in the air to double jump.</li>
       <li><span class="k">Space</span> Quick punch &nbsp; <span class="k">&larr;</span>/<span class="k">&rarr;</span>+<span class="k">Space</span> Kick that way &nbsp; <span class="k">&uarr;</span>+<span class="k">Space</span> Uppercut</li>
       <li><span class="k">&darr;</span> Block (always beats attacking) &nbsp; <span class="k">&darr;</span>+<span class="k">Space</span> on a platform: drop down</li>
+      <li><b>Hold</b> <span class="k">Space</span> to charge, let go to unleash it (10, or 15 when the bar is full). Getting hit or blocking cancels it.</li>
+      <li>In the air: <span class="k">&darr;</span><span class="k">&darr;</span> quickly = <b>DIVE BOMB</b> &mdash; drop like a rock onto a head!</li>
+      <li>Watch out for purple <b>Boredom Storms</b> and <b>Boredom Bombs</b> &mdash; when a ring starts counting down, run!</li>
       <li>Land on someone's head for a <b>HEAD STOMP</b> &mdash; 20 damage and it can't be blocked! An uppercut stops it.</li>
       <li><span class="pu">A</span>Giant <span class="pu">B</span>Blaster <span class="pu">C</span>Sword <span class="pu">D</span>Super Jump &mdash; grab the boxes! Arrows aim them too.</li>
       <li>Knock out all three mushrooms to clear a round. Survive 10 rounds to reach the Red Castle.</li>
@@ -224,8 +239,9 @@ tr.win td{background:#fff3b8}
 <div id="over" class="screen">
   <div class="panel">
     <h2 class="title red">Game Over</h2>
+    <div id="overScore" class="score"></div>
     <div id="overSub" class="subt"></div>
-    <div id="overTiles" class="tiles"></div>
+    <div id="overTiles" class="tiles t8"></div>
     <div id="overBest"></div>
     <div class="vbtns">
       <button id="overRetry" class="big">Try Again</button>
@@ -244,7 +260,8 @@ tr.win td{background:#fff3b8}
         <div id="champSub" class="subt"></div>
       </div>
     </div>
-    <div id="champTiles" class="tiles"></div>
+    <div id="champScore" class="score"></div>
+    <div id="champTiles" class="tiles t8"></div>
     <div id="champBest"></div>
     <div class="vbtns">
       <button id="champRetry" class="big">Play Again</button>
@@ -274,11 +291,12 @@ tr.win td{background:#fff3b8}
 /* =====================================================================
    0. VERSION HISTORY (shown in the Versions menu)
    ===================================================================== */
-const VERSION = 'V3';
+const VERSION = 'V4';
 const VERSIONS = [
   { v: 'V1', path: 'versions/v1/index.html', notes: 'Original prototype: 4-mushroom free-for-all, 3-minute timer, white mushroom power-ups, Easy/Normal/Hard AI.' },
   { v: 'V2', path: 'versions/v2/index.html', notes: '10-round Arcade mode ending at the lava-filled Red Castle, punch-kick-stomp moveset with combos, impact freezes, mystery-box power-ups, retro pixel look, announcer, records.' },
   { v: 'V3', path: 'versions/v3/index.html', notes: 'Directional combat: punch, left/right kicks, uppercut, unblockable 20 HP head stomps, Down-always-blocks. New Sword (C) and Speed & Super Jump (D) power-ups, 4-way Blaster, comic hit words.' },
+  { v: 'V4', path: 'versions/v4/index.html', notes: 'Hold-Space charged attacks (10/15), Down-Down dive bomb, Boredom Storms and Boredom Bombs from Round 2, high score and a full results screen.' },
 ];
 
 /* =====================================================================
@@ -314,12 +332,34 @@ const CONFIG = {
     hitstopBlock: 0.04, hitstopKO: 0.22,             // impact freezes (seconds)
     recoil: 70, blockRecoil: 240,
   },
+  // Hold Space to charge. Pressing Space still throws the quick attack at once; keep holding and release for the charged one.
+  // The direction is read when Space is released. Damage is the same with every power-up (no multipliers).
+  charge: {
+    showAfter: 0.18,                 // seconds held before the charge glow starts
+    levels: [ { time: 0.5, dmg: 10, kb: 1.45, cd: 0.25, stop: 0.10, hs: 0.42, size: 32 },     // partial charge
+              { time: 1.25, dmg: 15, kb: 1.9, cd: 0.40, stop: 0.14, hs: 0.52, size: 40 } ],   // full charge (cap)
+    moveMult: 0.6,                   // slower walking while charging
+    word: 'KAPOW!',
+  },
+  dive: {                            // Down, Down while airborne
+    window: 0.3, speed: 2000, airControl: 0.25, missLag: 0.35, word: 'CRASH!',
+  },
+  hazards: {
+    tick: 0.2,                       // damage-over-time is dealt in small steps every 0.2 s (frame-rate independent)
+    storm: { dps: 5, fadeIn: 1.2, fadeOut: 0.6 },
+    bomb: { warning: 2, damage: 25, knockback: 700, lift: 620, residualDps: 10, residual: 4, residualScale: 0.65, word: 'KABOOM!' },
+    maxCoverage: 0.25,               // all hazards together cover at most 25% of the playable area
+    bombMaxCoverage: 0.08,           // one bomb covers at most 8%
+    minSafeSurfaces: 2,              // at least this many floors/platforms stay completely clear
+    playable: { area: 1512 * 760 },  // normal arena area used for coverage; Round 10 uses its platforms instead (see code)
+  },
+  score: { perRound: 100, perKO: 1, victoryBonus: 100, displayMax: 1200 },
   powerups: {
     firstSpawn: 4, spawnMin: 8, spawnMax: 12, maxActive: 2, lifetime: 15,
     pool: ['A', 'B', 'C', 'D'],                      // add 'S' to bring back V2's Bubble Shield
-    giant:   { duration: 9,  scale: 1.9, damageMult: 1, knockbackMult: 1.25, speedMult: 0.75, knockbackTaken: 0.7 },   // reach grows with size; damage does not
-    blaster: { duration: 10, damage: 5, fireInterval: 0.33, speed: 950, range: 950 },
-    sword:   { duration: 10 },
+    giant:   { duration: 9,  scale: 1.9, damageMult: 1, knockbackMult: 1, speedMult: 0.75, knockbackTaken: 0.7 },   // reach grows with size; damage does not
+    blaster: { duration: 10, damage: 5, fireInterval: 0.33, speed: 950, range: 950, chargedSize: [1.6, 2.2] },
+    sword:   { duration: 10, chargedReach: 1.3 },   // charged slashes sweep wider (reach), not harder
     speed:   { duration: 10, moveMult: 1.55, jumpHeightMult: 1.7, cooldownMult: 0.8, airMult: 1.7, extraJumps: 1 },
     shield:  { duration: 12, absorb: 30, warnTime: 2.5 },   // retired from the pool in V3 (see VERSIONS.md)
   },
@@ -332,17 +372,30 @@ const CONFIG = {
   // kick / upper = how often a close-range attack is a directional kick / uppercut (the rest are punches).
   // combo = chance to chain punch-punch-uppercut-jump-kick. counter = chance to uppercut someone falling onto its head.
   // seek = chance to go for an unblockable head stomp (more likely against someone who is blocking).
+  // charge = chance to hold Space for a charged attack. dive = chance to dive-bomb onto a head below.
+  // hazard = chance per decision to notice and leave a Boredom Storm/Bomb. interrupt = chance to rush a charging opponent.
+  // storm / bomb = Boredom hazards in this round (null = none): seconds between spawns, radius range, duration, max at once.
   rounds: [
-    { name: 'Beginner',    think: 0.70, attack: 0.18, block: 0.04, pu: 0.25, air: 0.03, kick: 0.08, aggro: 0.25, focus: 0.07, nav: 0.40, idle: 0.22, retreat: 15, jumpy: 0.03, upper: 0.02, combo: 0.00, counter: 0.00, seek: 0.00 },
-    { name: 'Easy',        think: 0.60, attack: 0.28, block: 0.06, pu: 0.30, air: 0.05, kick: 0.15, aggro: 0.35, focus: 0.09, nav: 0.50, idle: 0.15, retreat: 20, jumpy: 0.04, upper: 0.05, combo: 0.00, counter: 0.00, seek: 0.02 },
-    { name: 'Moderate',    think: 0.50, attack: 0.38, block: 0.08, pu: 0.35, air: 0.08, kick: 0.25, aggro: 0.40, focus: 0.12, nav: 0.80, idle: 0.10, retreat: 22, jumpy: 0.05, upper: 0.15, combo: 0.00, counter: 0.00, seek: 0.05 },
-    { name: 'Moderate',    think: 0.44, attack: 0.45, block: 0.30, pu: 0.40, air: 0.10, kick: 0.35, aggro: 0.45, focus: 0.15, nav: 0.85, idle: 0.08, retreat: 25, jumpy: 0.05, upper: 0.25, combo: 0.10, counter: 0.00, seek: 0.08 },
-    { name: 'Challenging', think: 0.36, attack: 0.60, block: 0.32, pu: 0.45, air: 0.14, kick: 0.42, aggro: 0.62, focus: 0.22, nav: 0.88, idle: 0.05, retreat: 25, jumpy: 0.06, upper: 0.35, combo: 0.20, counter: 0.15, seek: 0.12 },
-    { name: 'Hard',        think: 0.31, attack: 0.64, block: 0.36, pu: 0.50, air: 0.45, kick: 0.45, aggro: 0.66, focus: 0.25, nav: 0.92, idle: 0.04, retreat: 28, jumpy: 0.07, upper: 0.45, combo: 0.30, counter: 0.30, seek: 0.16 },
-    { name: 'Hard',        think: 0.28, attack: 0.68, block: 0.40, pu: 0.95, air: 0.45, kick: 0.48, aggro: 0.68, focus: 0.27, nav: 0.92, idle: 0.03, retreat: 30, jumpy: 0.06, smartPU: true, upper: 0.50, combo: 0.40, counter: 0.45, seek: 0.20 },
-    { name: 'Very Hard',   think: 0.22, attack: 0.74, block: 0.48, pu: 0.95, air: 0.50, kick: 0.50, aggro: 0.72, focus: 0.30, nav: 0.96, idle: 0.02, retreat: 32, jumpy: 0.06, smartPU: true, smart: true, upper: 0.55, combo: 0.55, counter: 0.60, seek: 0.26 },
-    { name: 'Extreme',     think: 0.17, attack: 0.82, block: 0.50, pu: 0.95, air: 0.55, kick: 0.52, aggro: 0.92, focus: 0.34, nav: 1.00, idle: 0.00, retreat: 20, jumpy: 0.06, smartPU: true, smart: true, upper: 0.62, combo: 0.70, counter: 0.75, seek: 0.32 },
-    { name: 'The Red Castle', think: 0.17, attack: 0.80, block: 0.52, pu: 1.00, air: 0.55, kick: 0.50, aggro: 0.85, focus: 0.32, nav: 1.00, idle: 0.00, retreat: 30, jumpy: 0.05, smartPU: true, smart: true, upper: 0.60, combo: 0.65, counter: 0.70, seek: 0.30 },
+    { name: 'Beginner',    think: 0.70, attack: 0.18, block: 0.04, pu: 0.25, air: 0.03, kick: 0.08, aggro: 0.25, focus: 0.07, nav: 0.40, idle: 0.22, retreat: 15, jumpy: 0.03, upper: 0.02, combo: 0.00, counter: 0.00, seek: 0.00, charge: 0.02, dive: 0.00, hazard: 0.15, interrupt: 0.00,
+      storm: null, bomb: null },
+    { name: 'Easy',        think: 0.60, attack: 0.28, block: 0.06, pu: 0.30, air: 0.05, kick: 0.15, aggro: 0.35, focus: 0.09, nav: 0.50, idle: 0.15, retreat: 20, jumpy: 0.04, upper: 0.05, combo: 0.00, counter: 0.00, seek: 0.02, charge: 0.04, dive: 0.00, hazard: 0.25, interrupt: 0.00,
+      storm: { every: [18, 24], r: [60, 72], dur: 5, max: 1 }, bomb: null },
+    { name: 'Moderate',    think: 0.50, attack: 0.38, block: 0.08, pu: 0.35, air: 0.08, kick: 0.25, aggro: 0.40, focus: 0.12, nav: 0.80, idle: 0.10, retreat: 22, jumpy: 0.05, upper: 0.15, combo: 0.00, counter: 0.00, seek: 0.05, charge: 0.08, dive: 0.02, hazard: 0.40, interrupt: 0.00,
+      storm: { every: [14, 18], r: [62, 78], dur: 5, max: 1 }, bomb: { every: [26, 32], r: [80, 90], max: 1 } },
+    { name: 'Moderate',    think: 0.44, attack: 0.45, block: 0.30, pu: 0.40, air: 0.10, kick: 0.35, aggro: 0.45, focus: 0.15, nav: 0.85, idle: 0.08, retreat: 25, jumpy: 0.05, upper: 0.25, combo: 0.10, counter: 0.00, seek: 0.08, charge: 0.14, dive: 0.05, hazard: 0.50, interrupt: 0.00,
+      storm: { every: [10, 13], r: [65, 80], dur: 5.5, max: 1 }, bomb: { every: [22, 28], r: [80, 90], max: 1 } },
+    { name: 'Challenging', think: 0.36, attack: 0.60, block: 0.32, pu: 0.45, air: 0.14, kick: 0.42, aggro: 0.62, focus: 0.22, nav: 0.88, idle: 0.05, retreat: 25, jumpy: 0.06, upper: 0.35, combo: 0.20, counter: 0.15, seek: 0.12, charge: 0.20, dive: 0.10, hazard: 0.65, interrupt: 0.15,
+      storm: { every: [10, 13], r: [80, 98], dur: 6, max: 1 }, bomb: { every: [16, 20], r: [85, 95], max: 1 } },
+    { name: 'Hard',        think: 0.31, attack: 0.64, block: 0.36, pu: 0.50, air: 0.45, kick: 0.45, aggro: 0.66, focus: 0.25, nav: 0.92, idle: 0.04, retreat: 28, jumpy: 0.07, upper: 0.45, combo: 0.30, counter: 0.30, seek: 0.16, charge: 0.25, dive: 0.15, hazard: 0.75, interrupt: 0.30,
+      storm: { every: [10, 13], r: [80, 98], dur: 8, max: 1 }, bomb: { every: [15, 19], r: [85, 95], max: 1 } },
+    { name: 'Hard',        think: 0.28, attack: 0.68, block: 0.40, pu: 0.95, air: 0.45, kick: 0.48, aggro: 0.68, focus: 0.27, nav: 0.92, idle: 0.03, retreat: 30, jumpy: 0.06, smartPU: true, upper: 0.50, combo: 0.40, counter: 0.45, seek: 0.20, charge: 0.30, dive: 0.22, hazard: 0.85, interrupt: 0.45,
+      storm: { every: [7, 10], r: [80, 98], dur: 8, max: 1 }, bomb: { every: [11, 14], r: [85, 100], max: 1 } },
+    { name: 'Very Hard',   think: 0.22, attack: 0.74, block: 0.48, pu: 0.95, air: 0.50, kick: 0.50, aggro: 0.72, focus: 0.30, nav: 0.96, idle: 0.02, retreat: 32, jumpy: 0.06, smartPU: true, smart: true, upper: 0.55, combo: 0.55, counter: 0.60, seek: 0.26, charge: 0.35, dive: 0.30, hazard: 0.92, interrupt: 0.60,
+      storm: { every: [7, 10], r: [100, 120], dur: 8, max: 1 }, bomb: { every: [9, 12], r: [90, 100], max: 2 } },
+    { name: 'Extreme',     think: 0.17, attack: 0.82, block: 0.50, pu: 0.95, air: 0.55, kick: 0.52, aggro: 0.92, focus: 0.34, nav: 1.00, idle: 0.00, retreat: 20, jumpy: 0.06, smartPU: true, smart: true, upper: 0.62, combo: 0.70, counter: 0.75, seek: 0.32, charge: 0.40, dive: 0.36, hazard: 0.97, interrupt: 0.75,
+      storm: { every: [6, 9], r: [95, 115], dur: 8, max: 2 }, bomb: { every: [7, 10], r: [90, 100], max: 2 } },
+    { name: 'The Red Castle', think: 0.17, attack: 0.80, block: 0.52, pu: 1.00, air: 0.55, kick: 0.50, aggro: 0.85, focus: 0.32, nav: 1.00, idle: 0.00, retreat: 30, jumpy: 0.05, smartPU: true, smart: true, upper: 0.60, combo: 0.65, counter: 0.70, seek: 0.30, charge: 0.38, dive: 0.30, hazard: 0.97, interrupt: 0.70,
+      storm: { every: [9, 12], r: [70, 85], dur: 6, max: 1 }, bomb: { every: [8, 11], r: [75, 85], max: 1 } },
   ],
   classicDifficulty: { easy: 1, normal: 4, hard: 7 },  // Quick Battle uses these round presets (index into rounds)
   defaultDifficulty: 'easy',
@@ -452,6 +505,17 @@ const sfx = {
     if (t === 'D') { [660, 880, 1100, 1320, 1760].forEach((f, i) => A.tone(f, 0, 0.06, 'square', 0.05, 0.2 + i * 0.04)); }
     if (t === 'S') { [400, 600, 500, 800].forEach((f, i) => A.tone(f, f * 1.3, 0.1, 'sine', 0.09, 0.2 + i * 0.07)); }
   },
+  chargeStep() { A.tone(520, 780, 0.08, 'square', 0.05); },
+  chargeFull() { [880, 1320, 1760].forEach((f, i) => A.tone(f, 0, 0.09, 'triangle', 0.09, i * 0.05)); A.tone(2640, 2600, 0.25, 'sine', 0.04, 0.15); },   // distinct "ready!" chime
+  chargeRelease(l) { A.noise(0.18, 0.16, 900 + l * 500); A.tone(160, 520, 0.16, 'sawtooth', 0.06); },
+  kapow()   { A.tone(170, 40, 0.38, 'sine', 0.32); A.tone(120, 50, 0.22, 'square', 0.12); A.noise(0.25, 0.3, 700, 0, 'lowpass'); A.tone(1200, 300, 0.2, 'triangle', 0.05); },
+  dive()    { A.tone(1400, 220, 0.22, 'sawtooth', 0.06); A.noise(0.2, 0.12, 2400, 0, 'highpass'); },
+  crash()   { A.noise(0.3, 0.25, 1800, 0.02); },
+  bombBeep(hi) { A.tone(hi ? 1320 : 990, 0, 0.07, 'square', 0.07); },
+  kaboom()  { A.tone(90, 25, 0.7, 'sine', 0.4); A.noise(0.6, 0.38, 300, 0, 'lowpass'); A.tone(300, 60, 0.4, 'sawtooth', 0.08); A.noise(0.35, 0.12, 2500, 0.05); },
+  storm()   { A.noise(0.9, 0.08, 220, 0, 'bandpass'); A.tone(70, 55, 0.9, 'sawtooth', 0.04); },
+  drum(acc) { A.tone(acc ? 95 : 70, 38, acc ? 0.3 : 0.2, 'sine', acc ? 0.22 : 0.15); if (acc) A.noise(0.08, 0.05, 900); },
+  highScore() { [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => A.tone(f, 0, i === 7 ? 0.5 : 0.11, 'square', 0.07, i * 0.09)); },
   swingUp() { A.noise(0.12, 0.1, 1800, 0, 'bandpass'); A.tone(260, 620, 0.12, 'triangle', 0.04); },
   slash()   { A.noise(0.12, 0.12, 4200, 0, 'highpass'); A.tone(1800, 900, 0.08, 'sine', 0.03); },
   pop()     { A.tone(520, 180, 0.07, 'square', 0.09); A.noise(0.05, 0.12, 2400); },
@@ -479,7 +543,7 @@ const sfx = {
   firework(){ A.noise(0.3, 0.12, 2500); },
 };
 
-const HIT_SFX = { 'POP!': () => sfx.pop(), 'WHAM!': () => sfx.wham(), 'POW!': () => sfx.powUp(), 'BOOM!': () => sfx.boom(), 'SWISH!': () => sfx.swish(), 'ZAP!': () => sfx.zap() };
+const HIT_SFX = { 'KAPOW!': () => sfx.kapow(), 'CRASH!': () => { sfx.boom(); sfx.crash(); }, 'POP!': () => sfx.pop(), 'WHAM!': () => sfx.wham(), 'POW!': () => sfx.powUp(), 'BOOM!': () => sfx.boom(), 'SWISH!': () => sfx.swish(), 'ZAP!': () => sfx.zap() };
 
 /* =====================================================================
    4. INPUT — Arrow keys + Space (plus Esc / Enter for menus) and touch
@@ -499,7 +563,8 @@ function horizHeld() {
 }
 // Direction is read the moment Space is pressed: Up beats Left/Right, Left/Right beat a plain punch.
 function attackDir() { return upHeld() ? 'up' : ({ '-1': 'left', '1': 'right' })[horizHeld()] || null; }
-function bufferAttack() { const h = human(); if (h && inMatch()) { h.ctrl.atkBuf = CONFIG.controls.buffer; h.ctrl.atkDir = attackDir(); } }
+function bufferAttack() { const h = human(); if (h && inMatch()) { h.ctrl.atkBuf = CONFIG.controls.buffer; h.ctrl.atkDir = attackDir(); h.ctrl.armCharge = true; } }
+function pressDown() { const h = human(); if (h && inMatch() && !game.autopilot) h.downPress(); }   // each distinct Down press (never key-repeat)
 function lateDirection(dir) { const h = human(); if (h && inMatch()) h.lateDir(dir); }   // arrow pressed a hair after Space
 function bufferDrop() { const h = human(); if (h && inMatch()) h.ctrl.dropBuf = CONFIG.controls.buffer; }
 const modalOpen = () => ui.how.classList.contains('show') || ui.vers.classList.contains('show');
@@ -531,6 +596,7 @@ addEventListener('keydown', e => {
     if (code === 'ArrowRight') lastHoriz = 1;
     keys[code] = true;
     if (code === 'ArrowUp') { bufferJump(); lateDirection('up'); }
+    if (code === 'ArrowDown') pressDown();
     if (code === 'ArrowLeft' || code === 'ArrowRight') lateDirection(code === 'ArrowLeft' ? 'left' : 'right');
     if (code === 'Space') bufferAttack();
   }
@@ -554,6 +620,7 @@ function readHuman(f) {
   c.left = hz < 0; c.right = hz > 0;   // both held: the most recently pressed one wins
   c.up = upHeld();
   c.down = c.block = !!(keys.ArrowDown || touch.block);
+  c.spaceHeld = !!(keys.Space || [...touch.btns.values()].includes('atk'));
 }
 function setupTouch() {
   const pad = document.getElementById('tPad'), sides = pad.querySelectorAll('.side');
@@ -572,6 +639,7 @@ function setupTouch() {
     const upd = () => { const on = [...touch.btns.values()].includes(b); el.classList.toggle('on', on); if (b === 'block') touch.block = on; };
     el.addEventListener('pointerdown', e => {
       e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      if (b === 'block' && ![...touch.btns.values()].includes('block')) pressDown();
       touch.btns.set(e.pointerId, b); upd();
       if (b === 'jump') { bufferJump(); lateDirection('up'); } else if (b === 'atk') bufferAttack(); else if (b === 'drop') bufferDrop();
     });
@@ -859,8 +927,8 @@ class Fighter {
   constructor(colorKey, start, isHuman) {
     this.colorKey = colorKey; this.col = CONFIG.characters[colorKey]; this.isHuman = isHuman;
     this.health = this.shownHealth = this.ghostHealth = CONFIG.fighter.health;
-    this.ctrl = { left: false, right: false, up: false, down: false, block: false, jumpBuf: 0, atkBuf: 0, atkDir: null, dropBuf: 0 };
-    this.stats = { dmg: 0, kos: 0, stomps: 0 }; this.hitSet = new Set(); this.place = 0; this.anim = Math.random() * 5;
+    this.ctrl = { left: false, right: false, up: false, down: false, block: false, jumpBuf: 0, atkBuf: 0, atkDir: null, dropBuf: 0, spaceHeld: false, armCharge: false };
+    this.stats = { dmg: 0, kos: 0, stomps: 0, dives: 0, charged: 0 }; this.hitSet = new Set(); this.place = 0; this.anim = Math.random() * 5;
     this.reset(start);
   }
   reset(start) {
@@ -868,9 +936,49 @@ class Fighter {
       attackT: 0, attackDur: 1, attackKind: null, attackDir: null, attackStart: -9, attackCd: 0, move: null, punchAlt: false, lastShot: null,
       hitstun: 0, invuln: 0, blocking: false, blockT: 0, dropT: 0, scale: 1, power: null, sx: 1, sy: 1, walkT: 0, moveHeld: 0,
       collectT: 0, elimT: 0, victory: false, trail: [], trailT: 0, combo: 0, comboT: -9, stomping: false, bounceT: 0,
-      lavaCd: 0, burnT: 0, jumpStart: -9, lastHitBy: null, lastHitTime: -99, ghostHold: 0 });
+      lavaCd: 0, burnT: 0, jumpStart: -9, lastHitBy: null,
+      chargeArmed: false, chargeT: 0, chargeLvl: 0, diving: false, diveUsed: false, lastDownT: -9, lastDownAir: false, landLag: 0,
+      envShow: 0, envShowT: 0, voidT: 0, lastHitTime: -99, ghostHold: 0 });
     this.facing = start.x < W / 2 ? 1 : -1;
-    this.ctrl.jumpBuf = this.ctrl.atkBuf = this.ctrl.dropBuf = 0; this.ctrl.atkDir = null;
+    this.ctrl.jumpBuf = this.ctrl.atkBuf = this.ctrl.dropBuf = 0; this.ctrl.atkDir = null; this.ctrl.spaceHeld = this.ctrl.armCharge = false;
+  }
+  // ---- charging (hold Space) ----
+  get charging() { return this.chargeArmed && this.chargeT >= CONFIG.charge.showAfter; }
+  cancelCharge() { this.chargeArmed = false; this.chargeT = 0; this.chargeLvl = 0; }
+  chargeLevelFor(t) { const L = CONFIG.charge.levels; return t >= L[1].time ? 2 : t >= L[0].time ? 1 : 0; }
+  // ---- dive bomb (Down, Down in the air) ----
+  downPress() {
+    const D = CONFIG.dive, air = !this.onGround;
+    const ok = air && this.lastDownAir && game.time - this.lastDownT <= D.window && !this.diveUsed && !this.diving
+      && game.state === 'playing' && this.alive && this.hitstun <= 0 && !this.victory;
+    this.lastDownT = game.time; this.lastDownAir = air;
+    if (ok) { this.startDive(); this.lastDownT = -9; }
+  }
+  startDive() {
+    this.diving = true; this.diveUsed = true; this.blocking = false; this.cancelCharge(); this.attackT = 0; this.move = null;
+    this.vy = CONFIG.dive.speed; this.vx *= 0.3; this.sx = 0.75; this.sy = 1.3;
+    sfx.dive(); ring(this.x, this.y - this.h / 2, '#ffffff', 10, 44, 0.25);
+  }
+  // ---- environmental damage (storms, bombs): unblockable, can't be dodged with invulnerability ----
+  envDamage(d, color = '#b98cff') {
+    if (!this.alive || d <= 0 || game.state !== 'playing') return;
+    this.health = Math.max(0, this.health - d); this.ghostHold = 0.35; this.voidT = 0.25;
+    if (this.chargeArmed) this.cancelCharge();
+    if (this.lastHitBy && game.time - this.lastHitTime < CONFIG.combat.koCreditTime) this.lastHitBy.stats.dmg += d;
+    this.envShow += d;
+    if (this.envShow >= 3 || this.health <= 0) { floatText(this.x + rnd(-10, 10), this.y - this.h - 18, '-' + this.envShow, color, 24, 0.6); this.envShow = 0; }
+    if (this.health <= 0) this.eliminate();
+  }
+  envBlast(d, cx, cy) {
+    if (!this.alive || game.state !== 'playing') return;
+    const H = CONFIG.hazards.bomb, dir = Math.sign(this.x - cx) || (Math.random() < 0.5 ? -1 : 1);
+    this.cancelCharge(); this.diving = false; this.blocking = false; this.attackT = 0; this.move = null;
+    this.hitstun = 0.45; this.invuln = Math.max(this.invuln, 0.3); this.vx = dir * H.knockback; this.vy = -H.lift; this.onGround = false; this.standOn = null;
+    this.sx = 1.4; this.sy = 0.7; this.voidT = 0.6;
+    this.health = Math.max(0, this.health - d); this.ghostHold = 0.4;
+    if (this.lastHitBy && game.time - this.lastHitTime < CONFIG.combat.koCreditTime) this.lastHitBy.stats.dmg += d;
+    floatText(this.x, this.y - this.h - 20, '-' + d, '#d6b3ff', 40);
+    if (this.health <= 0) this.eliminate();
   }
   get hw() { return CONFIG.fighter.width * this.scale / 2; }
   get h() { return CONFIG.fighter.height * this.scale; }
@@ -880,7 +988,9 @@ class Fighter {
     if (this.victory) return 'victory';
     if (this.hitstun > 0) return 'hurt';
     if (this.blocking) return 'block';
+    if (this.diving) return 'dive';
     if (this.attackT > 0) return this.attackKind;
+    if (this.charging) return 'charge';
     if (!this.onGround) return this.bounceT > 0 ? 'bounce' : this.vy < 0 ? 'jump' : 'fall';
     if (Math.abs(this.vx) > 30) return Math.abs(this.vx) > CONFIG.fighter.walkSpeed * this.speedMult() * 1.08 ? 'run' : 'walk';
     return 'idle';
@@ -891,7 +1001,7 @@ class Fighter {
     this.anim += dt;
     c.jumpBuf -= dt; c.atkBuf -= dt; c.dropBuf -= dt;
     this.attackT = Math.max(0, this.attackT - dt); this.attackCd -= dt; this.hitstun -= dt; this.invuln -= dt;
-    this.dropT -= dt; this.collectT -= dt; this.lavaCd -= dt; this.burnT -= dt; this.bounceT -= dt;
+    this.dropT -= dt; this.collectT -= dt; this.lavaCd -= dt; this.burnT -= dt; this.bounceT -= dt; this.landLag -= dt; this.voidT -= dt;
     this.sx += (1 - this.sx) * Math.min(1, dt * 12); this.sy += (1 - this.sy) * Math.min(1, dt * 12);
     this.shownHealth = approach(this.shownHealth, this.health, dt * 90);
     if (this.ghostHealth > this.shownHealth) this.ghostHealth = approach(this.ghostHealth, this.shownHealth, dt * (this.ghostHold > 0 ? 0 : 60));
@@ -911,14 +1021,16 @@ class Fighter {
     const targetScale = this.power?.type === 'A' ? CONFIG.powerups.giant.scale : 1;
     this.scale = approach(this.scale, targetScale, dt * 3);
 
-    const canAct = game.state === 'playing' && this.hitstun <= 0 && !this.victory;
+    const canAct = game.state === 'playing' && this.hitstun <= 0 && !this.victory && this.landLag <= 0;
+    if (c.armCharge) { c.armCharge = false; if (canAct && !c.block && !this.diving) { this.chargeArmed = true; this.chargeT = 0; this.chargeLvl = 0; } }
     // Down + Space on a platform drops through it (a movement, not an attack)
     if (canAct && this.onGround && this.standOn && (c.dropBuf > 0 || (c.down && c.atkBuf > 0))) {
       this.dropT = 0.22; this.onGround = false; this.standOn = null; this.y += 3; this.vy = 120; c.dropBuf = 0; c.atkBuf = 0;
     }
     // BLOCK PRIORITY: Down always wins. It cancels the current swing, swallows buffered attacks and stops new ones.
     const wasBlocking = this.blocking;
-    this.blocking = canAct && c.block;
+    this.blocking = canAct && c.block && !this.diving;
+    if (this.blocking && this.chargeArmed) this.cancelCharge();   // blocking always cancels a charge
     if (this.blocking) {
       if (!wasBlocking) { this.blockT = 0; this.sx = 1.12; this.sy = 0.86; }
       this.blockT += dt;
@@ -929,17 +1041,19 @@ class Fighter {
     // horizontal movement (blocking restricts it)
     let dir = 0;
     if (canAct && !this.blocking) dir = (c.right ? 1 : 0) - (c.left ? 1 : 0);
+    if (this.diving && this.attackT <= 0 && dir) this.facing = dir;
     if (dir) { this.moveHeld += dt; if (this.attackT <= 0) this.facing = dir; } else this.moveHeld = 0;
-    const maxV = (this.moveHeld > FC.runAfter ? FC.runSpeed : FC.walkSpeed) * this.speedMult();
+    const maxV = (this.moveHeld > FC.runAfter ? FC.runSpeed : FC.walkSpeed) * this.speedMult() * (this.charging ? CONFIG.charge.moveMult : 1) * (this.diving ? 0.5 : 1);
     let acc = this.hitstun > 0 ? FC.hurtFriction : this.onGround ? (dir || this.blocking ? (this.blocking ? FC.friction : FC.accel) : FC.friction) : FC.airAccel;
     if (this.blocking && !this.onGround && this.hitstun <= 0) acc *= CC.blockAirControl;
     if (this.power?.type === 'D') acc *= this.onGround ? 1.4 : CONFIG.powerups.speed.airMult;
     if (this.attackT > 0 && this.attackKind === 'kick' && this.onGround) acc *= 0.35;   // kicks carry their momentum
+    if (this.diving) acc = FC.airAccel * CONFIG.dive.airControl;
     this.vx = approach(this.vx, dir * maxV, acc * dt);
     if (this.onGround && dir) this.walkT += dt * (Math.abs(this.vx) / FC.walkSpeed);
 
     // jump / multi-jump
-    if (canAct && c.jumpBuf > 0 && !this.blocking) {
+    if (canAct && c.jumpBuf > 0 && !this.blocking && !this.diving) {
       const jm = this.power?.type === 'D' ? Math.sqrt(CONFIG.powerups.speed.jumpHeightMult) : 1;
       if (this.onGround) {
         const hop = this.attackKind === 'uppercut' && this.attackT > 0 && game.time - this.attackStart < CC.upHopWindow;
@@ -951,11 +1065,29 @@ class Fighter {
         this.sx = 0.8; this.sy = 1.2; sfx.dbl(); ring(this.x, this.y, '#ffffff', 8, 34, 0.3);
       }
     }
-    if (canAct && c.atkBuf > 0 && this.attackCd <= 0 && !this.blocking) { c.atkBuf = 0; this.startAttack(c.atkDir); c.atkDir = null; }
+    if (canAct && c.atkBuf > 0 && this.attackCd <= 0 && !this.blocking && !this.diving) { c.atkBuf = 0; this.startAttack(c.atkDir); c.atkDir = null; }
+    if (this.diving) c.atkBuf = 0;
+    // charge: grows while Space stays held; releasing after the first level fires the charged attack (direction read now)
+    if (this.chargeArmed) {
+      if (!canAct || this.diving) { if (!canAct && this.hitstun > 0) this.cancelCharge(); }
+      else if (c.spaceHeld) {
+        const before = this.chargeLvl; this.chargeT += dt; this.chargeLvl = this.chargeLevelFor(this.chargeT);
+        if (this.chargeLvl > before) { if (this.chargeLvl === 2) { sfx.chargeFull(); ring(this.x, this.y - this.h / 2, '#ffffff', 10, 46 * this.scale, 0.3); } else sfx.chargeStep(); }
+        if (this.charging && Math.random() < dt * (14 + this.chargeLvl * 14)) {   // energy gathering inward
+          const a = rnd(0, 7), r = rnd(38, 56) * this.scale, cx = this.x, cy = this.y - this.h * 0.5;
+          addP({ k: 'sq', x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, vx: -Math.cos(a) * r * 3.2, vy: -Math.sin(a) * r * 3.2, g: 0, life: 0.28, max: 0.28, size: 5, color: this.chargeLvl === 2 ? '#ffffff' : this.chargeLvl === 1 ? '#ffd36a' : '#fff6b0' });
+        }
+      } else {
+        const lvl = this.chargeLevelFor(this.chargeT);
+        this.cancelCharge();
+        if (lvl > 0) { if (this.attackT > 0) { this.attackT = 0; this.move = null; } this.startAttack(this.ai ? this.ai.chargeDir : attackDir(), lvl); }
+      }
+    }
 
     // gravity + integrate
-    this.vy = Math.min(this.vy + CONFIG.physics.gravity * dt, CONFIG.physics.maxFall);
-    const prevY = this.y, wasAir = !this.onGround, landV = this.vy;
+    this.vy = this.diving ? Math.max(this.vy, CONFIG.dive.speed) : Math.min(this.vy + CONFIG.physics.gravity * dt, CONFIG.physics.maxFall);
+    if (this.diving && Math.random() < dt * 40) addP({ k: 'sq', x: this.x + rnd(-14, 14) * this.scale, y: this.y - this.h * rnd(0.3, 1), vx: 0, vy: -200, g: 0, life: 0.22, max: 0.22, size: rnd(5, 9), color: pick(['#ffffff', this.col.spot, this.col.cap]) });
+    const prevY = this.y, wasAir = !this.onGround; let landV = this.vy;
     this.x += this.vx * dt; this.y += this.vy * dt;
     const L = CONFIG.world.wallL + this.hw, R = CONFIG.world.wallR - this.hw;
     if (this.x < L) { this.x = L; this.vx = this.hitstun > 0 ? Math.abs(this.vx) * 0.3 : Math.max(0, this.vx); }
@@ -969,9 +1101,14 @@ class Fighter {
       for (const p of game.platforms) if (this.x + foot > p.x1 && this.x - foot < p.x2 && prevY <= p.y + 0.5 && this.y >= p.y) { this.y = p.y; land = p; break; }
     }
     if (land) {
-      if (land === 'ground' && game.lava) { this.lavaHit(); }
+      if (land === 'ground' && game.lava) { this.diving = false; this.lavaHit(); }
       else {
-        this.onGround = true; this.standOn = land === 'ground' ? null : land; this.bounceT = 0;
+        if (this.diving) {   // missed dive: small impact, brief recovery, no damage to anyone
+          this.diving = false; this.landLag = CONFIG.dive.missLag; this.sx = 1.5; this.sy = 0.6;
+          ring(this.x, this.y - 4, '#ffffff', 8, 50 * this.scale, 0.25); dust(this.x - 16, this.y, 4); dust(this.x + 16, this.y, 4);
+          game.shake = Math.max(game.shake, 4); sfx.land(); landV = 0;
+        }
+        this.onGround = true; this.standOn = land === 'ground' ? null : land; this.bounceT = 0; this.diveUsed = false;
         this.jumpsLeft = 1 + (this.power?.type === 'D' ? CONFIG.powerups.speed.extraJumps : 0);
         if (this.vy > 0) this.vy = 0;
         if (wasAir && landV > 350) {
@@ -991,15 +1128,21 @@ class Fighter {
   }
 
   // dir: null (plain Space), 'left', 'right' or 'up' — read when Space was pressed
-  startAttack(dir) {
+  // lvl: 0 = quick attack, 1 = partial charge, 2 = full charge
+  startAttack(dir, lvl = 0) {
     const M = CONFIG.moves, CC = CONFIG.combat, pw = this.power?.type, sp = pw === 'D' ? CONFIG.powerups.speed.cooldownMult : 1;
     if (dir === 'left') this.facing = -1; else if (dir === 'right') this.facing = 1;
-    this.attackDir = dir; this.attackStart = game.time;
-    if (pw === 'B') { this.shoot(dir); return; }
+    this.attackDir = dir; this.attackStart = game.time; this.attackLvl = lvl;
+    if (pw === 'B') { this.shoot(dir, lvl); return; }
     const name = pw === 'C' ? 'sword' : dir === 'up' ? 'uppercut' : dir ? 'kick' : 'punch';
-    const m = M[name], f = this.facing, sc = this.scale;
-    this.move = m; this.attackKind = name; this.hitSet.clear(); this.attackCd = m.cd * sp;
+    const base = M[name], f = this.facing, sc = this.scale, L = lvl ? CONFIG.charge.levels[lvl - 1] : null;
+    // a charged swing is the same move with charge damage, more knockback, a bigger freeze and longer recovery
+    const reach = L && name === 'sword' ? CONFIG.powerups.sword.chargedReach : 1;
+    const m = L ? Object.assign({}, base, { dmg: L.dmg, kx: base.kx * L.kb, ky: base.ky * L.kb, stop: L.stop, hs: L.hs, inv: Math.max(base.inv, 0.4),
+      word: CONFIG.charge.word, size: L.size, heavy: true, charged: lvl, range: base.range * reach, up: base.up && base.up * reach, dur: base.dur * 1.15 }) : base;
+    this.move = m; this.attackKind = name; this.hitSet.clear(); this.attackCd = (m.cd + (L ? L.cd : 0)) * sp;
     this.attackT = this.attackDur = m.dur;
+    if (L) { sfx.chargeRelease(lvl); this.sx = 1.25; this.sy = 0.85; swoosh(this.x + f * 12 * sc, this.y - this.h * 0.5, (name === 'sword' ? 92 : 60) * sc * (1 + lvl * 0.15), f, dir === 'up' ? 'up' : name === 'kick' ? 'kick' : 'side', lvl === 2 ? '#fff3b0' : '#ffffff'); }
     if (m.step) this.vx = clamp(this.vx + f * m.step * (this.onGround ? 1 : 0.5), -CONFIG.fighter.runSpeed * 1.6, CONFIG.fighter.runSpeed * 1.6);
     const cx = this.x, cy = this.y - this.h * 0.5;
     // Up + Space pressed together on the ground: the jump that Up started becomes a short hop, so the uppercut connects
@@ -1039,7 +1182,7 @@ class Fighter {
         const dir = up ? (Math.sign(t.x - this.x) || this.facing) : this.facing;
         const hx = clamp(this.x + dir * (this.hw + m.range * this.scale * 0.5), t.x - t.hw, t.x + t.hw), hy = up ? Math.max(t.y - t.h * 0.6, b.y1) : t.y - t.h * 0.55;
         const counter = this.attackKind === 'uppercut' && !t.onGround && t.vy > 0 && t.y < this.y - this.h * 0.4;
-        if (t.takeHit(this, m.dmg * this.dmgMult(), dir * m.kx * kb, -m.ky * kb, hx, hy, m) && counter) floatText(t.x, t.y - t.h - 70, 'COUNTER!', '#7fdcff', 26, 0.9);
+        if (t.takeHit(this, m.dmg, dir * m.kx * kb, -m.ky * kb, hx, hy, m) && counter) floatText(t.x, t.y - t.h - 70, 'COUNTER!', '#7fdcff', 26, 0.9);
       }
     }
   }
@@ -1054,12 +1197,14 @@ class Fighter {
       if (t.attackKind === 'uppercut' && t.attackT > 0) {   // anti-air counter
         if (!t.hitSet.has(this)) {
           t.hitSet.add(this); const u = CONFIG.moves.uppercut;
-          if (this.takeHit(t, u.dmg * t.dmgMult(), (Math.sign(this.x - t.x) || t.facing) * u.kx, -u.ky, this.x, this.y - 10, u)) floatText(this.x, this.y - this.h - 70, 'COUNTER!', '#7fdcff', 26, 0.9);
+          if (this.takeHit(t, u.dmg, (Math.sign(this.x - t.x) || t.facing) * u.kx, -u.ky, this.x, this.y - 10, u)) floatText(this.x, this.y - this.h - 70, 'COUNTER!', '#7fdcff', 26, 0.9);
         }
         return;
       }
       if (t.invuln > 0) continue;
-      if (t.takeHit(this, m.dmg, (Math.sign(t.x - this.x) || this.facing) * m.kx, -m.ky, t.x, top + 8, m)) {
+      const dive = this.diving, hit = dive ? Object.assign({}, m, { word: CONFIG.dive.word }) : m;   // same 20 damage, dive or not
+      if (t.takeHit(this, m.dmg, (Math.sign(t.x - this.x) || this.facing) * m.kx, -m.ky, t.x, top + 8, hit)) {
+        if (dive) { this.diving = false; this.stats.dives++; game.shake = Math.min(18, game.shake + 4); }
         this.y = top; this.vy = -m.bounce; this.bounceT = 0.35; this.sx = 1.35; this.sy = 0.65; this.stats.stomps++;
         t.sx = 1.5; t.sy = 0.5;
         ring(t.x, top, '#ffffff', 10, 70 * this.scale, 0.3); dust(t.x - 20, top + 6, 3); dust(t.x + 20, top + 6, 3);
@@ -1067,13 +1212,15 @@ class Fighter {
       }
     }
   }
-  shoot(dir) {
+  shoot(dir, lvl = 0) {
     const B = CONFIG.powerups.blaster, up = dir === 'up', sc = this.scale;
     const p = up ? { x: this.x + this.facing * 10 * sc, y: this.y - this.h - 18 * sc, vx: 0, vy: -B.speed }
                  : { x: this.x + this.facing * (this.hw + 26 * sc), y: this.y - this.h * 0.32, vx: this.facing * B.speed, vy: 0 };
-    Object.assign(p, { owner: this, dist: 0, hue: rnd(0, 360), t: 0 });
+    const L = lvl ? CONFIG.charge.levels[lvl - 1] : null;
+    Object.assign(p, { owner: this, dist: 0, hue: rnd(0, 360), t: 0, size: L ? B.chargedSize[lvl - 1] : 1, dmg: L ? L.dmg : B.damage, lvl });
+    if (L) { sfx.chargeRelease(lvl); this.vx -= (up ? 0 : this.facing) * 120; }
     game.projectiles.push(p); this.lastShot = p;
-    this.attackCd = B.fireInterval * (this.power?.type === 'D' ? CONFIG.powerups.speed.cooldownMult : 1);
+    this.attackCd = (B.fireInterval + (L ? L.cd : 0)) * (this.power?.type === 'D' ? CONFIG.powerups.speed.cooldownMult : 1);
     this.attackKind = 'shoot'; this.move = null; this.attackT = this.attackDur = 0.14;
     if (!up) this.vx -= this.facing * 60;
     sfx.shoot();
@@ -1093,6 +1240,8 @@ class Fighter {
     const wordY = s => this.y - this.h - 58 * s / 40 * 0.75 - 16;   // comic words sit above heads, never on top of the fight
     if (dealt > 0) {
       this.health = Math.max(0, this.health - dealt); att.stats.dmg += dealt; this.ghostHold = 0.35;
+      if (this.chargeArmed) this.cancelCharge();   // getting hit wipes out a charge
+      if (m.charged && att !== this) att.stats.charged++;
       floatText(px, py - 20, '-' + dealt, '#ffe14d', heavy ? 40 : 30);
       this.lastHitBy = att; this.lastHitTime = game.time;
       if (this.ai && att !== this && att.alive && Math.random() < 0.7) { this.ai.target = att; this.ai.retarget = rnd(2, 4); }   // grudge: hit back whoever hit you
@@ -1104,7 +1253,7 @@ class Fighter {
     if (att.alive && att !== this && (soft || m === CONFIG.moves.kick)) att.vx -= Math.sign(kx || att.facing) * (soft ? C.blockRecoil : C.recoil);   // attacker recoil
     if (!soft) {
       this.hitstun = m.hs ?? 0.28; this.invuln = m.inv ?? C.recovery; this.vx = kx; this.vy = ky; this.onGround = false; this.standOn = null;
-      this.attackT = 0; this.move = null; this.sx = heavy ? 1.4 : 1.25; this.sy = heavy ? 0.7 : 0.8;
+      this.attackT = 0; this.move = null; this.diving = false; this.sx = heavy ? 1.4 : 1.25; this.sy = heavy ? 0.7 : 0.8;
       stars(px, py, heavy ? 12 : 5);
       burst(this.x + rnd(-14, 14), wordY(m.size || 26), m.word || 'POP!', m.size || 26);
       (HIT_SFX[m.word] || sfx.hit)();
@@ -1151,6 +1300,7 @@ class Fighter {
   }
   eliminate() {
     const k = this.lastHitBy;
+    this.cancelCharge(); this.diving = false;
     this.alive = false; this.health = 0; this.elimT = 0; this.power = null; this.hitstun = 0; this.blocking = false; this.stomping = false; this.twinkled = false;
     const dir = k && k !== this ? (Math.sign(this.x - k.x) || 1) : (this.x < W / 2 ? 1 : -1);
     this.vy = -1000; this.vx = dir * 430;
@@ -1206,10 +1356,168 @@ function updateProjectiles(dt) {
     if (!dead && game.state === 'playing') {
       for (const f of game.fighters) {
         if (f === p.owner || !f.alive || f.invuln > 0) continue;
-        if (Math.abs(f.x - p.x) < f.hw + 9 && p.y > f.y - f.h - 9 && p.y < f.y + 9) { f.takeHit(p.owner, B.damage, Math.sign(p.vx) * 240, p.vy ? -520 : -140, p.x, p.y, ZAP_HIT); dead = true; break; }
+        const pr = 9 * p.size, L = p.lvl ? CONFIG.charge.levels[p.lvl - 1] : null;
+        if (Math.abs(f.x - p.x) < f.hw + pr && p.y > f.y - f.h - pr && p.y < f.y + pr) {
+          const hit = L ? Object.assign({}, ZAP_HIT, { stop: L.stop, hs: L.hs, inv: 0.4, word: CONFIG.charge.word, size: L.size, heavy: true, charged: p.lvl }) : ZAP_HIT, kb = L ? L.kb : 1;
+          f.takeHit(p.owner, p.dmg, Math.sign(p.vx) * 240 * kb, (p.vy ? -520 : -140) * kb, p.x, p.y, hit); dead = true; break;
+        }
       }
     }
     if (dead) { game.projectiles.splice(i, 1); for (let k = 0; k < 6; k++) addP({ k: 'sq', x: p.x, y: p.y, vx: rnd(-160, 160), vy: rnd(-160, 160), g: 200, life: 0.3, max: 0.3, size: 6, color: `hsl(${(p.hue + k * 60) % 360},90%,65%)` }); }
+  }
+}
+
+/* =====================================================================
+   8b. BOREDOM HAZARDS — Storms (sustained) and Bombs (warning → blast → residue)
+   ===================================================================== */
+// Floors that count as "safe ground" for the coverage rules. The wide ground is split in three.
+function surfaces() {
+  const list = game.platforms.map(p => ({ x1: p.x1, x2: p.x2, y: p.y }));
+  if (!game.lava) for (let i = 0; i < 3; i++) list.push({ x1: CONFIG.world.wallL + i * 504, x2: CONFIG.world.wallL + (i + 1) * 504, y: GROUND, ground: true });
+  return list;
+}
+// Area used for the 25% rule: the normal arena, or in Round 10 only the platforms you can stand on.
+function playableArea() { return game.lava ? game.platforms.reduce((a, p) => a + (p.x2 - p.x1) * 220, 0) : CONFIG.hazards.playable.area; }
+const zoneArea = z => Math.PI * z.r * z.r;
+function zoneCenter(z) { return { x: z.x, y: z.sy - z.r * 0.55 }; }
+function touchesZone(f, z, r = z.r) {   // circle vs body box
+  const cy = z.sy - r * 0.55, nx = clamp(z.x, f.x - f.hw, f.x + f.hw), ny = clamp(cy, f.y - f.h, f.y);
+  return (nx - z.x) ** 2 + (ny - cy) ** 2 < r * r;
+}
+function surfaceTouched(s, z) { return Math.abs(s.y - z.sy) < 4 && z.x + z.r > s.x1 && z.x - z.r < s.x2; }
+function canPlaceHazard(z) {
+  const H = CONFIG.hazards, all = [...game.hazards, z];
+  if (z.kind === 'bomb' && zoneArea(z) > H.bombMaxCoverage * playableArea()) return false;
+  if (all.reduce((a, o) => a + zoneArea(o), 0) > H.maxCoverage * playableArea()) return false;
+  if (game.hazards.some(o => Math.hypot(o.x - z.x, o.sy - z.sy) < o.r + z.r + 30)) return false;   // no stacking
+  const surf = surfaces(), clear = surf.filter(s => !all.some(o => surfaceTouched(s, o))).length;
+  return clear >= H.minSafeSurfaces;
+}
+function spawnHazard(kind) {
+  const R = game.aiParams[kind]; if (!R) return;
+  if (game.hazards.filter(h => h.kind === kind).length >= R.max) return;
+  const surf = surfaces(), alive = game.fighters.filter(f => f.alive && f.onGround);
+  for (let tries = 0; tries < 14; tries++) {
+    const r = rnd(R.r[0], R.r[1]);
+    let x, sy;
+    if (kind === 'bomb' && alive.length && Math.random() < 0.6) {   // bombs punish standing still: near someone's feet
+      const f = pick(alive); x = f.x + rnd(-60, 60); sy = f.y;
+      if (!surf.some(s => Math.abs(s.y - sy) < 4 && x > s.x1 && x < s.x2)) continue;
+    } else {
+      const s = pick(surf); if (s.x2 - s.x1 < 60) continue;
+      x = rnd(s.x1 + Math.min(40, (s.x2 - s.x1) / 3), s.x2 - Math.min(40, (s.x2 - s.x1) / 3)); sy = s.y;
+    }
+    x = clamp(x, CONFIG.world.wallL + 20, CONFIG.world.wallR - 20);
+    const z = kind === 'storm'
+      ? { kind, x, sy, r, t: 0, dur: R.dur, acc: new Map(), seed: rnd(0, 7) }
+      : { kind, x, sy, r, t: 0, phase: 'warn', acc: new Map(), hit: new Set(), beep: 0, seed: rnd(0, 7) };
+    if (!canPlaceHazard(z)) continue;
+    game.hazards.push(z);
+    if (kind === 'storm') sfx.storm(); else sfx.bombBeep(false);
+    return;
+  }
+}
+function updateHazards(dt) {
+  const H = CONFIG.hazards, P = game.aiParams, playing = game.state === 'playing';
+  if (playing) for (const kind of ['storm', 'bomb']) {
+    if (!P[kind]) continue;
+    game.hazT[kind] -= dt;
+    if (game.hazT[kind] <= 0) { spawnHazard(kind); game.hazT[kind] = rnd(P[kind].every[0], P[kind].every[1]); }
+  }
+  for (let i = game.hazards.length - 1; i >= 0; i--) {
+    const z = game.hazards[i]; z.t += dt;
+    const c = zoneCenter(z);
+    if (z.kind === 'storm') {
+      const S = H.storm, live = z.t > S.fadeIn && z.t < z.dur - S.fadeOut;
+      if (Math.random() < dt * 18) addAmb({ k: 'sq', x: z.x + rnd(-z.r, z.r) * 0.8, y: z.sy - rnd(0, z.r * 1.1), vx: rnd(-40, 40), vy: rnd(-90, -30), g: 0, life: 0.7, max: 0.7, size: rnd(4, 8), color: pick(['#1b1025', '#3a1d5c', '#7b3fd6', '#000000']) });
+      if (live && playing) damageInside(z, z.r * 0.9, S.dps, dt);
+      if (z.t >= z.dur) { game.hazards.splice(i, 1); }
+    } else {
+      const B = H.bomb;
+      if (z.phase === 'warn') {
+        z.beep -= dt;
+        const left = B.warning - z.t;
+        if (z.beep <= 0) { sfx.bombBeep(left < 0.7); z.beep = left < 0.7 ? 0.15 : left < 1.3 ? 0.3 : 0.5; }
+        if (left <= 0) {   // KABOOM
+          z.phase = 'blast'; z.t = 0;
+          sfx.kaboom(); game.shake = Math.min(18, game.shake + 9);
+          ring(c.x, c.y, '#2a0b3d', 10, z.r * 1.3, 0.45); ring(c.x, c.y, '#b36bff', 6, z.r * 1.05, 0.35);
+          for (let k = 0; k < 34; k++) { const a = rnd(0, 7), sp = rnd(150, 520); addP({ k: 'sq', x: c.x, y: c.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120, g: 500, life: 0.7, max: 0.7, size: rnd(7, 13), color: pick(['#000000', '#1b1025', '#5b2a8a', '#9b4dff', '#e0c6ff']) }); }
+          burst(c.x, c.y - z.r * 0.9, B.word, 44);
+          if (playing) for (const f of game.fighters) if (f.alive && !z.hit.has(f) && touchesZone(f, z)) { z.hit.add(f); f.envBlast(B.damage, c.x, c.y); }   // once per character
+        }
+      } else if (z.phase === 'blast') {
+        if (z.t > 0.25) { z.phase = 'residue'; z.t = 0; }
+      } else {
+        const rr = z.r * B.residualScale;
+        if (Math.random() < dt * 14) addAmb({ k: 'smoke', x: z.x + rnd(-rr, rr) * 0.8, y: z.sy - 4, vx: rnd(-10, 10), vy: rnd(-60, -30), g: 0, life: rnd(1, 1.8), max: 1.8, size: rnd(10, 18), dark: true });
+        if (Math.random() < dt * 10) addAmb({ k: 'sq', x: z.x + rnd(-rr, rr) * 0.8, y: z.sy - 4, vx: 0, vy: rnd(-70, -30), g: 0, life: 0.8, max: 0.8, size: 6, color: pick(['#000000', '#5b2a8a', '#9b4dff']) });
+        if (playing) damageInside(z, rr, B.residualDps, dt, true);
+        if (z.t >= B.residual) game.hazards.splice(i, 1);
+      }
+    }
+  }
+}
+// damage-over-time: a fixed amount every CONFIG.hazards.tick seconds spent inside, never per frame
+function damageInside(z, r, dps, dt, lowOnly) {
+  const tick = CONFIG.hazards.tick, per = dps * tick;
+  for (const f of game.fighters) {
+    if (!f.alive) continue;
+    const inside = lowOnly ? (Math.abs(f.x - z.x) < r + f.hw * 0.5 && f.y > z.sy - 40 && f.y <= z.sy + 4) : touchesZone(f, z, r);
+    if (!inside) { z.acc.delete(f); continue; }
+    let a = (z.acc.get(f) || 0) + dt;
+    while (a >= tick) { a -= tick; f.envDamage(per); }
+    z.acc.set(f, a);
+  }
+}
+// is this spot dangerous right now (or about to be)? used by the AI and by spawning
+function hazardAt(x, y, pad = 0) {
+  for (const z of game.hazards) {
+    const r = (z.kind === 'bomb' && z.phase === 'residue' ? z.r * CONFIG.hazards.bomb.residualScale : z.r) + pad, c = zoneCenter(z);
+    if (Math.abs(x - z.x) < r && y > c.y - r && y < z.sy + 30) return z;
+  }
+  return null;
+}
+function drawHazards(c) {
+  for (const z of game.hazards) {
+    const ct = zoneCenter(z), t = game.time;
+    c.save();
+    if (z.kind === 'storm') {
+      const S = CONFIG.hazards.storm, a = Math.min(1, z.t / S.fadeIn) * Math.min(1, (z.dur - z.t) / S.fadeOut), live = z.t > S.fadeIn;
+      c.globalAlpha = 0.35 * a; c.fillStyle = '#12061c'; c.beginPath(); c.arc(ct.x, ct.y, z.r, 0, 7); c.fill();
+      c.globalAlpha = a; c.lineCap = 'round';
+      for (let k = 0; k < 5; k++) {   // swirling black/purple energy
+        const rr = z.r * (0.35 + k * 0.14), sp = (k % 2 ? -1 : 1) * (2 + k * 0.4), a0 = t * sp + z.seed + k;
+        c.strokeStyle = k % 2 ? '#7b3fd6' : '#000000'; c.lineWidth = live ? 7 - k * 0.6 : 3;
+        c.beginPath(); c.arc(ct.x, ct.y, rr, a0, a0 + 1.9); c.stroke();
+        c.beginPath(); c.arc(ct.x, ct.y, rr, a0 + Math.PI, a0 + Math.PI + 1.3); c.stroke();
+      }
+      c.strokeStyle = live ? '#b36bff' : 'rgba(179,107,255,.6)'; c.lineWidth = 3; c.setLineDash([10, 8]); c.lineDashOffset = -t * 40;
+      c.beginPath(); c.arc(ct.x, ct.y, z.r, 0, 7); c.stroke(); c.setLineDash([]);
+    } else if (z.phase === 'warn') {
+      const B = CONFIG.hazards.bomb, left = Math.max(0, B.warning - z.t), pulse = 0.5 + 0.5 * Math.sin(t * (left < 0.7 ? 30 : 14));
+      c.globalAlpha = 0.16 + 0.14 * pulse; c.fillStyle = '#7b3fd6'; c.beginPath(); c.arc(ct.x, ct.y, z.r, 0, 7); c.fill();
+      c.globalAlpha = 1; c.strokeStyle = '#000000'; c.lineWidth = 6; c.beginPath(); c.arc(ct.x, ct.y, z.r, 0, 7); c.stroke();
+      c.strokeStyle = pulse > 0.5 ? '#ff4df0' : '#b36bff'; c.lineWidth = 4; c.setLineDash([14, 10]); c.lineDashOffset = t * 60;
+      c.beginPath(); c.arc(ct.x, ct.y, z.r, 0, 7); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = '#ffffff'; c.lineWidth = 4; c.beginPath(); c.arc(ct.x, ct.y, z.r * (left / B.warning), 0, 7); c.stroke();   // shrinking timer ring
+      // the bomb itself: a little black fizzing ball on the floor
+      const bx = z.x, by = z.sy - 16; c.fillStyle = '#111'; c.strokeStyle = '#b36bff'; c.lineWidth = 3;
+      c.beginPath(); c.arc(bx, by, 14, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.fillRect(bx - 6, by - 8, 4, 4);
+      if (((t * 20) | 0) % 2) { c.fillStyle = '#ffd36a'; c.fillRect(bx + 8, by - 22, 5, 5); }
+      txt(c, String(Math.ceil(left)), ct.x, ct.y - z.r - 18, 34, '#ffffff', 'center', 7);
+    } else if (z.phase === 'blast') {
+      const k = z.t / 0.25;
+      c.globalAlpha = 1 - k; c.fillStyle = '#000000'; c.beginPath(); c.arc(ct.x, ct.y, z.r * (0.6 + k * 0.6), 0, 7); c.fill();
+      c.fillStyle = '#7b3fd6'; c.beginPath(); c.arc(ct.x, ct.y, z.r * (0.3 + k * 0.5), 0, 7); c.fill();
+    } else {   // corrupted ground
+      const B = CONFIG.hazards.bomb, rr = z.r * B.residualScale, a = Math.min(1, (B.residual - z.t) / 0.6);
+      c.globalAlpha = a; c.fillStyle = '#12061c'; c.beginPath(); c.ellipse(z.x, z.sy, rr, 12, 0, 0, 7); c.fill();
+      c.strokeStyle = '#9b4dff'; c.lineWidth = 3;
+      for (let k = -2; k <= 2; k++) { const x0 = z.x + k * rr * 0.35; line(c, x0, z.sy, x0 + Math.sin(z.seed + k) * 16, z.sy - 7 - ((k + 3) % 3) * 4); }
+      c.globalAlpha = a * (0.4 + 0.2 * Math.sin(t * 6)); c.fillStyle = '#7b3fd6'; c.fillRect(z.x - rr, z.sy - 30, rr * 2, 30);
+    }
+    c.restore();
   }
 }
 
@@ -1231,15 +1539,37 @@ class AI {
     this.f = f; f.ai = this; this.think = rnd(0.2, 0.6); this.target = null; this.retarget = 0; this.goal = { x: f.x, y: f.y };
     this.blockT = 0; this.jumpCd = 0; this.stuckT = 0; this.stuckX = f.x; this.mode = 'fight'; this.pu = null; this.seen = new Map();
     this.idleT = 0; this.stop = 20; this.airAtk = 0; this.airDir = null; this.canDouble = true; this.plan = null; this.planWait = 0; this.seekT = 0; this.counterCd = 0;
+    this.charging = false; this.chargeWant = 0; this.chargeDir = null; this.dive2 = 0; this.evadeT = 0;
+  }
+  // holding Space: keep holding until the charge is ready and the target is in reach, then let go (direction chosen at release)
+  holdCharge(dt) {
+    const f = this.f, c = f.ctrl, t = this.target;
+    if (!this.charging) return;
+    if (!f.chargeArmed) { this.charging = false; return; }   // interrupted
+    c.spaceHeld = true;
+    if (!t || !t.alive) { this.charging = false; c.spaceHeld = false; return; }
+    const M = CONFIG.moves, sword = f.power?.type === 'C', blaster = f.power?.type === 'B';
+    const reach = blaster ? 900 : (sword ? M.sword.range * CONFIG.powerups.sword.chargedReach : M.kick.range) * f.scale + f.hw + t.hw * 0.8;
+    const dx = Math.abs(t.x - f.x), above = t.y < f.y - f.h * 0.45 && dx < f.hw + 40;
+    const inReach = blaster ? Math.abs((t.y - t.h / 2) - (f.y - f.h * 0.32)) < t.h * 0.6 || above : dx < reach && Math.abs(t.y - f.y) < 90;
+    if ((f.chargeT >= this.chargeWant && inReach) || f.chargeT > 1.9) {
+      this.charging = false; c.spaceHeld = false;
+      this.chargeDir = above ? 'up' : this.sideTo(t);
+    }
   }
   get p() { return (this.f.isHuman && game.autopilotParams) || game.aiParams; }
   // the AI presses the same "buttons" as a player: Space plus an optional arrow
-  press(dir) { const c = this.f.ctrl; c.atkBuf = 0.12; c.atkDir = dir; }
+  press(dir) { if (this.charging) return; const c = this.f.ctrl; c.atkBuf = 0.12; c.atkDir = dir; c.armCharge = true; }   // Space can't be pressed again while it's held
   sideTo(o) { return o.x < this.f.x ? 'left' : 'right'; }
   update(dt) {
     const f = this.f, c = f.ctrl, p = this.p;
-    c.left = c.right = c.block = c.down = c.up = false;
-    if (!f.alive || game.state !== 'playing') return;
+    c.left = c.right = c.block = c.down = c.up = false; c.spaceHeld = false;
+    if (!f.alive || game.state !== 'playing') { this.charging = false; return; }
+    this.holdCharge(dt);
+    if (this.dive2 > 0) { this.dive2 -= dt; if (this.dive2 <= 0) f.downPress(); }   // second tap of Down, Down
+    this.evadeT -= dt;
+    // stomp attempt: when right above the target, sometimes dive (a probability per second = a human-like reaction)
+    if (this.seekT > 0 && !f.onGround && !f.diveUsed && this.dive2 <= 0 && f.vy > -150 && this.target?.alive && this.canDive(this.target) && Math.random() < dt * 6 * p.dive) this.startDive();
     this.think -= dt; this.retarget -= dt; this.blockT -= dt; this.jumpCd -= dt; this.idleT -= dt; this.seekT -= dt; this.counterCd -= dt;
     if (this.airAtk > 0) { this.airAtk -= dt; if (this.airAtk <= 0 && !f.onGround) this.press(this.airDir); }
     if (this.plan) this.runPlan(dt);
@@ -1313,6 +1643,24 @@ class AI {
     else if (step === 'kick') this.press(this.sideTo(t));
     this.planWait = 0.05;
   }
+  canDive(t) {
+    const f = this.f, gap = (t.y - t.h) - f.y;
+    if (Math.abs(t.x - f.x) > (t.hw + f.hw) * 0.35 || gap < 50 || gap > 450) return false;
+    return !game.lava || (t.onGround && t.standOn);   // over lava a missed dive can be fatal
+  }
+  startDive() { this.f.downPress(); this.dive2 = 0.09; }
+  // Boredom Storms/Bombs: notice (or not) and step out of the circle
+  evadeHazards() {
+    const f = this.f, p = this.p, z = hazardAt(f.x, f.y, f.hw + 40);
+    if (!z || Math.random() > p.hazard) return false;
+    const r = (z.kind === 'bomb' && z.phase === 'residue' ? z.r * CONFIG.hazards.bomb.residualScale : z.r) + f.hw + 70;
+    let side = f.x < z.x ? -1 : 1, x = z.x + side * r;
+    if (x < CONFIG.world.wallL + 40 || x > CONFIG.world.wallR - 40) { side = -side; x = z.x + side * r; }
+    if (game.lava && f.standOn) { const s = f.standOn; if (x < s.x1 + 10 || x > s.x2 - 10) { const pl = nearestPlatform(x, f.y - 120); x = clamp(x, pl.x1 + 30, pl.x2 - 30); this.goal = { x, y: pl.y }; } else this.goal = { x, y: f.y }; }
+    else this.goal = this.safeGoal(x, f.y);
+    this.stop = 10; this.evadeT = 0.9; this.seekT = 0; this.charging = false; this.mode = 'evade';
+    return true;
+  }
   pickTarget(opps) {
     const f = this.f, p = this.p; let best = null, bs = Infinity;
     for (const o of opps) {
@@ -1361,8 +1709,21 @@ class AI {
       if (o.attackT > 0 && o.attackKind !== 'shoot' && dist < reach && dy < 90 * o.scale && (o.attackDir === 'up' || Math.sign(f.x - o.x) === o.facing)) threat = true;
     }
     for (const pr of game.projectiles) if (pr.owner !== f && pr.vx && Math.sign(f.x - pr.x) === Math.sign(pr.vx) && Math.abs(f.x - pr.x) < 260 && Math.abs(pr.y - (f.y - f.h / 2)) < f.h) threat = true;
-    if (threat && f.onGround && Math.random() < p.block * (f.health < 40 ? 1.4 : 1) && f.hitstun <= 0) { this.blockT = rnd(0.3, 0.5); this.plan = null; return; }
+    if (threat && f.onGround && !(this.charging && f.chargeLvl > 0) && Math.random() < p.block * (f.health < 40 ? 1.4 : 1) && f.hitstun <= 0) { this.blockT = rnd(0.3, 0.5); this.plan = null; this.charging = false; return; }
+    if (this.evadeT > 0 || this.evadeHazards()) return;
     if (this.plan) return;
+    // late rounds: someone is charging up nearby → rush in and interrupt them before they let go
+    if (p.interrupt) {
+      const ch = opps.find(o => o.charging && Math.abs(o.x - f.x) < 320 && Math.abs(o.y - f.y) < 120);
+      if (ch && Math.random() < p.interrupt) {
+        this.target = ch; this.retarget = 1.5; this.charging = false; this.mode = 'fight';
+        this.goal = this.safeGoal(ch.x + (f.x < ch.x ? -1 : 1) * (ch.hw + f.hw * 0.5), ch.y); this.stop = 8;
+        if (Math.abs(ch.x - f.x) < CONFIG.moves.kick.range + f.hw + ch.hw && f.attackCd <= 0) this.press(Math.random() < 0.5 ? null : this.sideTo(ch));
+        if (f.attackCd <= 0 || Math.random() < 0.5) return;
+      }
+    }
+    // dive-bomb onto someone right below
+    if (!f.onGround && !f.diveUsed && this.dive2 <= 0 && f.vy > -150 && Math.random() < p.dive) { const o = opps.find(o => this.canDive(o)); if (o) { this.startDive(); return; } }
 
     // --- choose a goal
     if (this.pu && !game.powerups.includes(this.pu)) this.pu = null;
@@ -1390,6 +1751,11 @@ class AI {
       const near = Math.abs(t.x - f.x) < 220 && Math.abs(t.y - f.y) < 60;
       if (!blaster && f.onGround && near && this.seekT <= 0 && Math.random() < p.seek * (t.blocking ? 3 : 1) && (!game.lava || f.standOn)) { this.seekT = 0.9; c.jumpBuf = 0.1; this.jumpCd = 0.3; return; }
     }
+    if (this.mode !== 'evade' && Math.random() < p.hazard) {   // don't walk into a hazard
+      const z = hazardAt(this.goal.x, this.goal.y, 30);
+      if (z) { const side = this.goal.x < z.x ? -1 : 1; this.goal = this.safeGoal(clamp(z.x + side * (z.r + f.hw + 60), 90, W - 90), this.goal.y); }
+    }
+    if (this.charging) return;   // busy holding Space
     if (Math.random() < p.idle) this.idleT = rnd(0.3, 0.8);
     if (f.onGround && Math.random() < p.jumpy && !game.lava) c.jumpBuf = 0.1;
 
@@ -1398,6 +1764,7 @@ class AI {
     if (blaster) {
       const sy = f.y - f.h * 0.32;
       const o = opps.filter(o => sy > o.y - o.h - 6 && sy < o.y + 6 && Math.abs(o.x - f.x) < 850).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0];
+      if (o && Math.random() < p.charge && Math.abs(o.x - f.x) > 250) { this.press(this.sideTo(o)); this.charging = true; f.ctrl.spaceHeld = true; this.chargeWant = Math.random() < 0.5 ? 0.55 : 1.3; return; }
       if (o && Math.random() < p.attack + 0.1) { this.press(this.sideTo(o)); return; }
       const up = opps.find(o => Math.abs(o.x - f.x) < 40 && o.y < f.y - f.h && f.y - o.y < 600);
       if (up && Math.random() < p.attack) this.press('up');
@@ -1418,6 +1785,11 @@ class AI {
       const dist = Math.abs(o.x - f.x) - o.hw * 0.8, inPunch = dist < pR;
       if (p.smart && o.blocking && Math.random() < 0.6) { if (f.onGround) { this.seekT = 0.9; c.jumpBuf = 0.1; } return; }   // don't punch a wall: jump on it
       const punish = p.smart && o.attackCd > 0.15 && o.attackT <= 0;
+      // charge up when the opponent is stunned, busy charging themselves, or just sometimes (more often in later rounds)
+      const opening = o.hitstun > 0.15 || (o.attackT > 0 && o.attackKind !== 'punch') || o.landLag > 0;
+      if (Math.random() < p.charge * (opening ? 2.5 : 1) && f.hitstun <= 0) {
+        this.press(null); this.charging = true; f.ctrl.spaceHeld = true; this.chargeWant = Math.random() < 0.3 + p.charge ? 1.3 : 0.55; return;
+      }
       if (Math.random() < p.attack + (punish ? 0.15 : 0)) {
         if (f.onGround && inPunch && !sword && Math.random() < p.combo) { this.plan = ['punch', 'punch', 'up', 'jump', 'kick']; this.planWait = 0; this.runPlan(0); return; }
         const d = this.chooseDir(o, inPunch, true);
@@ -1443,7 +1815,7 @@ function spark(x, y) { for (let i = 0; i < 6; i++) addP({ k: 'sq', x, y, vx: rnd
 function dust(x, y, n) { for (let i = 0; i < n; i++) addP({ k: 'puff', x: x + rnd(-14, 14), y: y - 4, vx: rnd(-110, 110), vy: rnd(-60, -10), g: 0, life: 0.4, max: 0.4, size: rnd(7, 11), color: game.lava ? 'rgba(90,70,70,.8)' : 'rgba(255,255,255,.85)' }); }
 function ring(x, y, color, r0, r1, life) { addP({ k: 'ring', x, y, r0, r1, life, max: life, color, vx: 0, vy: 0, g: 0 }); }
 function floatText(x, y, text, color, size, life = 0.8) { addP({ k: 'text', x, y, vx: 0, vy: -90, g: 0, life, max: life, text, color, size }); }
-const BURST_COL = { 'CLANG!': ['#d8f2ff', '#1f56b0'], 'SWISH!': ['#fff3b0', '#b8860b'], 'ZAP!': ['#e6d0ff', '#7b2fd6'], 'BOOM!': ['#ff9a2e', '#ffffff'], 'K.O.!': ['#ffe14d', '#e8453c'] };
+const BURST_COL = { 'KAPOW!': ['#ff5a2e', '#ffffff'], 'CRASH!': ['#7fdcff', '#0d3a7a'], 'KABOOM!': ['#2a0b3d', '#e0c6ff'], 'CLANG!': ['#d8f2ff', '#1f56b0'], 'SWISH!': ['#fff3b0', '#b8860b'], 'ZAP!': ['#e6d0ff', '#7b2fd6'], 'BOOM!': ['#ff9a2e', '#ffffff'], 'K.O.!': ['#ffe14d', '#e8453c'] };
 function burst(x, y, text, size = 40) {
   const life = size < 34 ? 0.45 : 0.6, r = 58 * size / 40;
   addP({ k: 'burst', x: clamp(x, r + 10, W - r - 10), y: Math.max(y, r * 0.8 + 6), vx: 0, vy: -30, g: 0, life, max: life, text, size, rot: rnd(-0.2, 0.2) });
@@ -1499,12 +1871,13 @@ function drawParticles(ctx, ps) {
    ===================================================================== */
 const game = {
   mode: 'arcade', state: 'menu', prevState: null, round: 1, theme: 'forest', lava: false, platforms: CONFIG.arena.platforms,
-  fighters: [], ais: [], powerups: [], projectiles: [], particles: [], ambient: [],
+  fighters: [], ais: [], powerups: [], projectiles: [], particles: [], ambient: [], hazards: [], hazT: { storm: 0, bomb: 0 }, drumT: 0, drumN: 0,
   time: 0, clock: 0, elapsed: 0, introT: 0, readyFired: false, clearT: 0, healed: false, spawnT: 0, endT: 0, slowT: 0, timeScale: 1,
   hitstop: 0, shake: 0, flash: 0, zoom: { t: 0, max: 1, amt: 0, x: W / 2, y: H / 2 }, pan: 0, flagColor: '#2a0508', fwT: 0,
   winner: null, banner: null, suddenDeath: false, aiParams: CONFIG.rounds[0], player: null, newBest: false,
   difficulty: store.get('difficulty', CONFIG.defaultDifficulty), playerColor: store.get('color', 'red'), sound: store.get('sound', true),
-  records: Object.assign({ bestRound: 0, bestKOs: 0, clears: 0, fastest: 0 }, store.get('records', {})),
+  records: Object.assign({ bestRound: 0, bestKOs: 0, clears: 0, fastest: 0, bestScore: 0 }, store.get('records', {})),
+  score: 0, prevBestScore: 0, newHigh: false,
   autopilot: false,   // testing aid: lets the AI drive the player's mushroom
   onElimination(f) {
     if (this.state !== 'playing') return;
@@ -1544,7 +1917,8 @@ function setupRound() {
     return f;
   });
   game.ais = game.fighters.filter(f => !f.isHuman || game.autopilot).map(f => new AI(f));
-  game.powerups = []; game.projectiles = []; game.particles = []; game.ambient = [];
+  game.powerups = []; game.projectiles = []; game.particles = []; game.ambient = []; game.hazards = [];
+  const P = game.aiParams; game.hazT = { storm: P.storm ? rnd(P.storm.every[0], P.storm.every[1]) * 0.6 : 0, bomb: P.bomb ? rnd(P.bomb.every[0], P.bomb.every[1]) * 0.7 : 0 };
   game.state = 'intro'; game.introT = 0; game.readyFired = false; game.banner = null;
   game.spawnT = CONFIG.powerups.firstSpawn; game.hitstop = 0; game.slowT = 0; game.timeScale = 1; game.flash = 0; game.zoom.t = 0;
   game.clock = CONFIG.match.duration; game.suddenDeath = false; game.winner = null; game.flagColor = '#2a0508';
@@ -1574,7 +1948,7 @@ function toMenu() {
   if ('speechSynthesis' in window) try { speechSynthesis.cancel(); } catch (e) {}
   setTheme('forest'); game.player = null; game.mode = 'arcade';
   game.fighters = ORDER.map((k, i) => new Fighter(k, CONFIG.arena.starts[i], false)); game.ais = [];
-  game.powerups = []; game.projectiles = []; game.particles = []; game.ambient = []; game.banner = null;
+  game.powerups = []; game.projectiles = []; game.particles = []; game.ambient = []; game.hazards = []; game.banner = null;
   game.state = 'menu'; ui.menu.classList.add('show'); updateRecordsLine(); syncTouchUI(); ui.play.focus({ preventScroll: true });
 }
 function pauseGame() {
@@ -1600,8 +1974,13 @@ function timeUp() {   // Quick Battle only
   }
   game.banner = { text: 'SUDDEN DEATH!', t: 0, col: '#ff5a4d' }; sfx.go();
 }
+// Final score = rounds reached × 100 + your own eliminations + 100 for clearing Round 10 (values in CONFIG.score)
+function finalScore(reached, kos, victory) { const S = CONFIG.score; return reached * S.perRound + kos * S.perKO + (victory ? S.victoryBonus : 0); }
 function saveRecords(reached, victory) {
   const r = game.records, h = game.player, before = JSON.stringify(r);
+  game.score = finalScore(reached, h.stats.kos, victory);
+  game.prevBestScore = r.bestScore || 0; game.newHigh = game.score > game.prevBestScore;
+  r.bestScore = Math.max(r.bestScore || 0, game.score);
   r.bestRound = Math.max(r.bestRound, reached); r.bestKOs = Math.max(r.bestKOs, h.stats.kos);
   if (victory) { r.clears++; r.fastest = r.fastest ? Math.min(r.fastest, Math.round(game.elapsed)) : Math.round(game.elapsed); }
   game.newBest = reached > JSON.parse(before).bestRound || h.stats.kos > JSON.parse(before).bestKOs;
@@ -1652,7 +2031,10 @@ function update(dt) {
     const dx = b.x - a.x, min = (a.hw + b.hw) * 0.55;
     if (Math.abs(dx) < min) { const push = (dx >= 0 ? 1 : -1) * 70 * dt; a.x -= push; b.x += push; }
   }
-  updatePowerups(dt); updateProjectiles(dt); stepParticles(game.particles, dt);
+  updatePowerups(dt); updateProjectiles(dt); updateHazards(dt); stepParticles(game.particles, dt);
+  if (game.lava && game.state === 'playing') {   // Round 10: war drums
+    game.drumT -= dt; if (game.drumT <= 0) { game.drumT = 0.42; const n = game.drumN++ % 8; if (n !== 3 && n !== 7) sfx.drum(n === 0 || n === 4); }
+  }
   // ambient atmosphere
   if (game.lava) {
     if (Math.random() < dt * 22) addAmb({ k: 'sq', x: rnd(50, W - 50), y: GROUND + rnd(0, 20), vx: rnd(-25, 25), vy: rnd(-160, -60), g: -10, life: rnd(2, 4), max: 4, size: rnd(3, 6), color: pick(['#ffb347', '#ff7a1a', '#ffd27a']) });
@@ -1693,7 +2075,23 @@ function drawFighter(c, f) {
     c.save(); c.globalAlpha = 0.25 + 0.1 * Math.sin(game.time * 10); c.fillStyle = '#5a0a0a';
     c.beginPath(); c.ellipse(f.x, f.y - f.h * 0.5, 52 * f.scale, 46 * f.scale, 0, 0, 7); c.fill(); c.restore();
   }
-  drawMush(c, f.x, f.y, f.scale, f.colorKey, poseFor(f));
+  const chg = f.alive && f.charging ? f.chargeT : 0;
+  if (chg) {   // subtle glow that grows with the charge
+    const L = CONFIG.charge.levels, k = clamp((chg - CONFIG.charge.showAfter) / (L[1].time - CONFIG.charge.showAfter), 0, 1), full = chg >= L[1].time;
+    c.save(); c.globalAlpha = (0.12 + 0.22 * k) * (full ? 0.8 + 0.2 * Math.sin(game.time * 30) : 1);
+    c.fillStyle = full ? '#ffffff' : '#ffd36a'; c.beginPath(); c.ellipse(f.x, f.y - f.h * 0.5, (34 + 12 * k) * f.scale, (42 + 12 * k) * f.scale, 0, 0, 7); c.fill(); c.restore();
+  }
+  const pose = poseFor(f);
+  if (f.voidT > 0 && f.alive) pose.flash = Math.max(pose.flash, ((f.voidT * 20) | 0) % 2 ? 0.35 : 0);
+  drawMush(c, f.x, f.y, f.scale, f.colorKey, pose);
+  if (chg) {   // small charge meter just above the head: notch = partial (10), full bar = 15
+    const L = CONFIG.charge.levels, bw = 46, bx = f.x - bw / 2, by = f.y - f.h - 16 * f.scale - 8, k = clamp(chg / L[1].time, 0, 1), full = chg >= L[1].time;
+    c.save(); c.fillStyle = OUT; c.fillRect(bx - 3, by - 3, bw + 6, 12);
+    c.fillStyle = '#4a3a33'; c.fillRect(bx, by, bw, 6);
+    c.fillStyle = full ? (((game.time * 12) | 0) % 2 ? '#ffffff' : '#ff5a2e') : chg >= L[0].time ? '#ff9a2e' : '#ffd36a'; c.fillRect(bx, by, bw * k, 6);
+    c.fillStyle = '#ffffff'; c.fillRect(bx + bw * L[0].time / L[1].time - 1, by - 2, 2, 10);
+    c.restore();
+  }
   if (f.alive && f.power?.type === 'S') {
     const pw = f.power, str = pw.shield / CONFIG.powerups.shield.absorb, r = 50 * f.scale + Math.sin(game.time * 8) * 2 + pw.wobble * 6;
     pw.wobble = Math.max(0, pw.wobble - 0.05);
@@ -1705,7 +2103,7 @@ function drawFighter(c, f) {
     c.restore();
   }
   if (f.isHuman && f.alive) {
-    const y = f.y - f.h - 34 - Math.sin(game.time * 5) * 4;
+    const y = f.y - f.h - 34 - (f.charging ? 16 : 0) - Math.sin(game.time * 5) * 4;
     c.save(); c.fillStyle = f.col.cap; c.strokeStyle = OUT; c.lineWidth = 4;
     c.beginPath(); c.moveTo(f.x - 12, y); c.lineTo(f.x + 12, y); c.lineTo(f.x, y + 14); c.closePath(); c.fill(); c.stroke();
     txt(c, 'P1', f.x, y - 15, 22, '#fff', 'center', 6); c.restore();
@@ -1747,6 +2145,13 @@ function poseFor(f) {
       else { p.armF = [14 + sw * 10, -36 + sw * 22]; p.sword = -1.6 + sw * 2.1; p.rot = -0.1 + sw * 0.3; }
       p.armB = [-16, -20]; p.mouth = 'yell'; p.brows = true; break;
     }
+    case 'charge': {   // wind-up: crouched, fist pulled back, trembling more as it charges
+      const sh = f.chargeLvl * 1.2 + 0.6, j = Math.sin(t * 60) * sh;
+      p.sy *= 0.92; p.armF = [-6 + j, -24]; p.armB = [-20, -20]; p.rot = -0.12; p.legF = [11, -3]; p.legB = [-10, -3];
+      p.mouth = f.chargeLvl === 2 ? 'grin' : 'flat'; p.brows = true; p.eyes = f.chargeLvl === 2 ? 'normal' : 'squint'; p.punch = 0.4 + f.chargeLvl * 0.3;
+      if (f.power?.type === 'C') p.sword = -2.2; break;
+    }
+    case 'dive': p.armF = [14, -46]; p.armB = [-14, -46]; p.legF = [5, 2]; p.legB = [-5, 2]; p.sy *= 1.2; p.sx *= 0.85; p.lines = 1; p.mouth = 'yell'; p.brows = true; break;
     case 'bounce': p.armF = [20, -40]; p.armB = [-20, -40]; p.legF = [8, -10]; p.legB = [-8, -10]; p.eyes = 'happy'; p.mouth = 'grin'; break;
     case 'shoot': if (f.attackDir === 'up') { p.armF = [8, -44]; p.blasterAng = -Math.PI / 2; } else p.armF = [22, -22]; p.mouth = 'open'; p.brows = true; p.recoil = f.attackT / 0.14; break;
     case 'block': p.sy *= 0.88; p.armF = [13, -21]; p.armB = [9, -26]; p.capTilt = 0.18; p.eyes = 'squint'; p.mouth = 'flat'; p.guard = true; if (!f.onGround) { p.legF = [6, -8]; p.legB = [-6, -8]; } break;
@@ -1789,6 +2194,7 @@ function drawWorld(c) {
   }
   c.globalAlpha = 1;
   drawParticles(c, game.ambient);
+  drawHazards(c);
   for (const p of game.powerups) {
     const left = CONFIG.powerups.lifetime - p.age;
     if (left < 3 && ((left * 8) | 0) % 2) continue;
@@ -1804,7 +2210,7 @@ function drawWorld(c) {
     const col = `hsl(${(p.hue + p.t * 600) % 360},90%,62%)`;
     c.save(); c.translate(p.x, p.y); c.rotate(p.t * 12);
     c.fillStyle = col; c.strokeStyle = OUT; c.lineWidth = 3;
-    starPath(c, 12, 4, 0.5); c.fill(); c.stroke();
+    starPath(c, 12 * p.size, 4, 0.5); c.fill(); c.stroke();
     c.fillStyle = '#fff'; c.fillRect(-3, -3, 4, 4); c.restore();
   }
   drawParticles(c, game.particles);
@@ -1940,7 +2346,7 @@ function setSound(on) {
 }
 function updateRecordsLine() {
   const r = game.records;
-  $('rec').textContent = r.bestRound ? `Best: Round ${r.bestRound}  ·  Most KOs: ${r.bestKOs}  ·  Castle clears: ${r.clears}` : 'Reach the Red Castle in Round 10!';
+  $('rec').textContent = r.bestRound ? `High score: ${(r.bestScore || 0).toLocaleString()}  ·  Best: Round ${r.bestRound}  ·  Castle clears: ${r.clears}` : 'Reach the Red Castle in Round 10!';
 }
 const verPrefix = /\/versions\/v\d+\//i.test(location.pathname) ? '../../' : '';
 $('verList').innerHTML = VERSIONS.slice().reverse().map(v => `<li><b>${v.v}${v.v === VERSION ? ' (this version)' : ''}</b> &mdash; <a href="${verPrefix}${v.path}" target="_self">Play ${v.v}</a><p>${v.notes}</p></li>`).join('');
@@ -1981,23 +2387,30 @@ function showVictory() {   // Quick Battle result
   $('mtime').textContent = 'Match time: ' + mmss(game.elapsed);
   ui.spect.classList.remove('show'); ui.victory.classList.add('show'); syncTouchUI(); $('againBtn').focus({ preventScroll: true });
 }
+function fillResults(pre, reached, victory) {
+  const h = game.player, S = CONFIG.score, st = h.stats;
+  $(pre + 'Score').innerHTML = `<small>FINAL SCORE</small>${game.score.toLocaleString()}<div class="sbar"><i style="width:${clamp(game.score / S.displayMax * 100, 0, 100)}%"></i></div>`;
+  $(pre + 'Tiles').innerHTML = tile(reached, 'Round reached') + tile(st.kos, 'Eliminations') + tile(st.stomps, 'Head stomps') + tile(st.dives, 'Dive bombs')
+    + tile(st.charged, 'Charged hits') + tile(Math.round(st.dmg), 'Damage dealt') + tile(mmss(game.elapsed), 'Survival time') + tile(game.records.bestRound, 'Best round');
+  $(pre + 'Best').innerHTML = (game.newHigh ? '<span class="newhigh">NEW HIGH SCORE!</span>' : '')
+    + `<div class="bestline">Personal best: ${Math.max(game.records.bestScore, game.score).toLocaleString()}${game.newHigh && game.prevBestScore ? ` (was ${game.prevBestScore.toLocaleString()})` : ''}</div>`;
+  if (game.newHigh) { setTimeout(() => { sfx.highScore(); confetti(); }, 450); }
+}
 function showGameOver() {
   game.state = 'gameover';
-  const h = game.player; saveRecords(game.round, false);
+  saveRecords(game.round, false);
   $('overSub').textContent = `You reached Round ${game.round} of ${CONFIG.arcade.rounds}` + (game.round >= 8 ? ' — so close to the castle!' : '');
-  $('overTiles').innerHTML = tile(game.round, 'Round reached') + tile(h.stats.kos, 'Eliminations') + tile(Math.round(h.stats.dmg), 'Damage dealt') + tile(game.records.bestRound, 'Best round');
-  $('overBest').innerHTML = game.newBest ? '<span class="newbest">NEW RECORD!</span>' : '';
+  fillResults('over', game.round, false);
   ui.over.classList.add('show'); syncTouchUI(); $('overRetry').focus({ preventScroll: true });
 }
 function arcadeVictory() {
   game.state = 'champion'; game.fwT = 0.2;
   const h = game.player; saveRecords(CONFIG.arcade.rounds, true);
-  game.flagColor = h.col.cap; game.lava = false; game.banner = null;   // the lava cools and your flag flies over the castle
+  game.flagColor = h.col.cap; game.lava = false; game.banner = null; game.hazards = [];   // the lava cools and your flag flies over the castle
   game.fighters.forEach(f => { if (f !== h) f.alive = false; });
   h.victory = true; confetti(); sfx.victory(); A.say('Victory! You conquered the Red Castle!', 0.7, 1);
-  $('champSub').textContent = 'You conquered the Red Castle!';
-  $('champTiles').innerHTML = tile(CONFIG.arcade.rounds, 'Rounds cleared') + tile(h.stats.kos, 'Eliminations') + tile(Math.round(h.stats.dmg), 'Damage dealt') + tile(mmss(game.elapsed), 'Time');
-  $('champBest').innerHTML = (game.records.fastest === Math.round(game.elapsed) ? '<span class="newbest">FASTEST CLEAR!</span> ' : '') + `<div class="subt">Castle clears: ${game.records.clears}</div>`;
+  $('champSub').textContent = 'You conquered the Red Castle!' + (game.records.fastest === Math.round(game.elapsed) ? ' Fastest clear!' : '');
+  fillResults('champ', CONFIG.arcade.rounds, true);
   ui.champCv.dataset.c = h.colorKey;
   setTimeout(() => { if (game.state === 'champion') { ui.champ.classList.add('show'); syncTouchUI(); $('champRetry').focus({ preventScroll: true }); } }, 1600);
   syncTouchUI();
