@@ -168,11 +168,10 @@ tr.win td{background:#fff3b8}
     <ul>
       <li><span class="k">&larr;</span><span class="k">&rarr;</span> Move. Hold to run.</li>
       <li><span class="k">&uarr;</span> Jump. Press again in the air to double jump.</li>
-      <li><span class="k">Space</span> Punch. Tap 3 times for a combo that ends in a big haymaker!</li>
-      <li><span class="k">&rarr;</span>+<span class="k">Space</span> While running: flying kick</li>
-      <li>In the air: <span class="k">Space</span> spin kick &nbsp; <span class="k">&darr;</span>+<span class="k">Space</span> stomp</li>
-      <li><span class="k">&darr;</span> Block &nbsp; <span class="k">&darr;</span>+<span class="k">Space</span> on a platform: drop down</li>
-      <li><span class="pu">A</span>Giant <span class="pu">B</span>Blaster <span class="pu">C</span>Speed <span class="pu">D</span>Shield &mdash; grab the boxes!</li>
+      <li><span class="k">Space</span> Quick punch &nbsp; <span class="k">&larr;</span>/<span class="k">&rarr;</span>+<span class="k">Space</span> Kick that way &nbsp; <span class="k">&uarr;</span>+<span class="k">Space</span> Uppercut</li>
+      <li><span class="k">&darr;</span> Block (always beats attacking) &nbsp; <span class="k">&darr;</span>+<span class="k">Space</span> on a platform: drop down</li>
+      <li>Land on someone's head for a <b>HEAD STOMP</b> &mdash; 20 damage and it can't be blocked! An uppercut stops it.</li>
+      <li><span class="pu">A</span>Giant <span class="pu">B</span>Blaster <span class="pu">C</span>Sword <span class="pu">D</span>Super Jump &mdash; grab the boxes! Arrows aim them too.</li>
       <li>Knock out all three mushrooms to clear a round. Survive 10 rounds to reach the Red Castle.</li>
     </ul>
     <button id="howClose" class="big">GOT IT!</button>
@@ -275,10 +274,11 @@ tr.win td{background:#fff3b8}
 /* =====================================================================
    0. VERSION HISTORY (shown in the Versions menu)
    ===================================================================== */
-const VERSION = 'V2';
+const VERSION = 'V3';
 const VERSIONS = [
   { v: 'V1', path: 'versions/v1/index.html', notes: 'Original prototype: 4-mushroom free-for-all, 3-minute timer, white mushroom power-ups, Easy/Normal/Hard AI.' },
   { v: 'V2', path: 'versions/v2/index.html', notes: '10-round Arcade mode ending at the lava-filled Red Castle, punch-kick-stomp moveset with combos, impact freezes, mystery-box power-ups, retro pixel look, announcer, records.' },
+  { v: 'V3', path: 'versions/v3/index.html', notes: 'Directional combat: punch, left/right kicks, uppercut, unblockable 20 HP head stomps, Down-always-blocks. New Sword (C) and Speed & Super Jump (D) power-ups, 4-way Blaster, comic hit words.' },
 ];
 
 /* =====================================================================
@@ -294,47 +294,55 @@ const CONFIG = {
     accel: 3400, airAccel: 2200, friction: 3600, hurtFriction: 900,
     jumpVelocity: 1080, doubleJumpVelocity: 920,
   },
-  // Every attack comes from the Space bar; the situation picks the move.
+  // Every attack comes from Space; the arrow held when Space is pressed picks the move.
+  //   Space = punch (facing) · Left/Right + Space = kick that way · Up + Space = uppercut · Down = block (always wins)
+  //   Landing on someone's head = head stomp (unblockable). All standard attacks deal the same damage on purpose:
+  //   they differ in speed (dur/cd), reach (range), knockback (kx/ky) and how long the victim is stunned (hs).
   moves: {
-    jab:      { dmg: 8,  dur: 0.22, active: [0.04, 0.13], cd: 0.30, range: 42, kx: 150, ky: 120, stop: 0.05, inv: 0.15, step: 130 },
-    cross:    { dmg: 8,  dur: 0.22, active: [0.04, 0.13], cd: 0.30, range: 44, kx: 180, ky: 140, stop: 0.05, inv: 0.15, step: 130 },
-    haymaker: { dmg: 12, dur: 0.36, active: [0.12, 0.22], cd: 0.55, range: 52, kx: 640, ky: 540, stop: 0.11, heavy: true, inv: 0.6 },
-    kick:     { dmg: 10, dur: 0.34, active: [0.05, 0.24], cd: 0.50, range: 46, kx: 580, ky: 320, stop: 0.09, heavy: true, lunge: 600, inv: 0.5 },
-    spin:     { dmg: 10, dur: 0.28, active: [0.05, 0.20], cd: 0.40, range: 36, kx: 460, ky: 380, stop: 0.07, both: true, inv: 0.45 },
-    stomp:    { dmg: 12, cd: 0.45, kx: 260, ky: 560, stop: 0.10, heavy: true, inv: 0.55 },
+    punch:    { dmg: 5,  dur: 0.18, active: [0.03, 0.10], cd: 0.22, range: 40, kx: 170, ky: 110, stop: 0.045, hs: 0.24, inv: 0.12, step: 90,  word: 'POP!',   size: 24 },
+    kick:     { dmg: 5,  dur: 0.30, active: [0.06, 0.19], cd: 0.40, range: 62, kx: 560, ky: 260, stop: 0.07,  hs: 0.34, inv: 0.32, step: 170, word: 'WHAM!',  size: 28 },
+    uppercut: { dmg: 5,  dur: 0.32, active: [0.04, 0.20], cd: 0.45, range: 30, up: 74, kx: 110, ky: 780, stop: 0.08, hs: 0.45, inv: 0.30, word: 'POW!', size: 30, antiAir: true },
+    sword:    { dmg: 5,  dur: 0.26, active: [0.04, 0.16], cd: 0.32, range: 96, up: 96, kx: 380, ky: 240, stop: 0.06, hs: 0.30, inv: 0.26, step: 60, word: 'SWISH!', size: 28 },
+    stomp:    { dmg: 20, kx: 240, ky: 420, stop: 0.14, hs: 0.55, inv: 0.8, bounce: 820, minFall: 420, centre: 0.45, word: 'BOOM!', size: 38, heavy: true, unblockable: true },
   },
   combat: {
-    comboWindow: 0.6, kickTrigger: 0.7,              // kick when moving faster than 70% of walk speed
-    blockReduction: 0.8, blockKnockback: 0.3,
-    hitstun: 0.28, heavyHitstun: 0.4, recovery: 0.45, comboBreaker: 4, koCreditTime: 6,
+    blockReduction: 1.0, blockKnockback: 0.3,        // 1.0 = blocked standard attacks deal no damage
+    blockAirControl: 0.35,                           // air steering while blocking (horizontal movement is restricted)
+    upHop: 420, upHopWindow: 0.1,                    // Up+Space together on the ground = short-hop uppercut instead of a full jump
+    lateDirection: 0.06,                             // seconds after a plain punch starts in which pressing an arrow still turns it into a kick/uppercut
+    recovery: 0.45, comboBreaker: 4, koCreditTime: 6,
     hitstopBlock: 0.04, hitstopKO: 0.22,             // impact freezes (seconds)
     recoil: 70, blockRecoil: 240,
-    shockwaveDamage: 5, shockwaveRange: 110,
   },
   powerups: {
     firstSpawn: 4, spawnMin: 8, spawnMax: 12, maxActive: 2, lifetime: 15,
-    giant:   { duration: 9,  scale: 1.9, damageMult: 1.5, knockbackMult: 1.4, speedMult: 0.75, knockbackTaken: 0.7 },
-    blaster: { duration: 10, damage: 6, fireInterval: 0.33, speed: 950, range: 950 },
-    speed:   { duration: 10, moveMult: 1.55, jumpHeightMult: 1.4, cooldownMult: 0.75, airMult: 1.7, extraJumps: 1 },
-    shield:  { duration: 12, absorb: 30, warnTime: 2.5 },
+    pool: ['A', 'B', 'C', 'D'],                      // add 'S' to bring back V2's Bubble Shield
+    giant:   { duration: 9,  scale: 1.9, damageMult: 1, knockbackMult: 1.25, speedMult: 0.75, knockbackTaken: 0.7 },   // reach grows with size; damage does not
+    blaster: { duration: 10, damage: 5, fireInterval: 0.33, speed: 950, range: 950 },
+    sword:   { duration: 10 },
+    speed:   { duration: 10, moveMult: 1.55, jumpHeightMult: 1.7, cooldownMult: 0.8, airMult: 1.7, extraJumps: 1 },
+    shield:  { duration: 12, absorb: 30, warnTime: 2.5 },   // retired from the pool in V3 (see VERSIONS.md)
   },
-  arcade: { rounds: 10, healBetween: 50, koHeal: 12, clearTime: 2.8 },   // koHeal: health the player regains per knockout
+  arcade: { rounds: 10, healBetween: 60, koHeal: 15, clearTime: 2.8 },   // koHeal: health the player regains per knockout
   lava: { damage: 12, bounce: 1350, cooldown: 0.5 },
   match: { duration: 180, readyTime: 1.2, roundCardTime: 1.6, finalCardTime: 2.8, suddenDeathHealth: 10, suddenDeathTime: 30 },
   controls: { buffer: 0.22 },
   // Round-by-round AI. think = seconds between decisions (reaction time). Other values are 0-1 chances/weights.
   // focus = how willing opponents are to gang up on the player. nav = platform-navigation skill.
+  // kick / upper = how often a close-range attack is a directional kick / uppercut (the rest are punches).
+  // combo = chance to chain punch-punch-uppercut-jump-kick. counter = chance to uppercut someone falling onto its head.
+  // seek = chance to go for an unblockable head stomp (more likely against someone who is blocking).
   rounds: [
-    { name: 'Beginner',    think: 0.70, attack: 0.25, block: 0.04, pu: 0.25, air: 0.03, kick: 0.05, aggro: 0.25, focus: 0.10, nav: 0.40, idle: 0.22, retreat: 15, jumpy: 0.03 },
-    { name: 'Easy',        think: 0.60, attack: 0.38, block: 0.06, pu: 0.30, air: 0.05, kick: 0.10, aggro: 0.35, focus: 0.12, nav: 0.50, idle: 0.15, retreat: 20, jumpy: 0.04 },
-    { name: 'Moderate',    think: 0.50, attack: 0.45, block: 0.08, pu: 0.35, air: 0.08, kick: 0.18, aggro: 0.40, focus: 0.15, nav: 0.80, idle: 0.10, retreat: 22, jumpy: 0.05 },
-    { name: 'Moderate',    think: 0.44, attack: 0.50, block: 0.30, pu: 0.40, air: 0.10, kick: 0.20, aggro: 0.45, focus: 0.18, nav: 0.85, idle: 0.08, retreat: 25, jumpy: 0.05 },
-    { name: 'Challenging', think: 0.36, attack: 0.60, block: 0.32, pu: 0.45, air: 0.14, kick: 0.30, aggro: 0.62, focus: 0.22, nav: 0.88, idle: 0.05, retreat: 25, jumpy: 0.06 },
-    { name: 'Hard',        think: 0.31, attack: 0.64, block: 0.36, pu: 0.50, air: 0.45, kick: 0.32, aggro: 0.66, focus: 0.25, nav: 0.92, idle: 0.04, retreat: 28, jumpy: 0.07 },
-    { name: 'Hard',        think: 0.28, attack: 0.68, block: 0.40, pu: 0.95, air: 0.45, kick: 0.35, aggro: 0.68, focus: 0.27, nav: 0.92, idle: 0.03, retreat: 30, jumpy: 0.06, smartPU: true },
-    { name: 'Very Hard',   think: 0.22, attack: 0.74, block: 0.48, pu: 0.95, air: 0.50, kick: 0.40, aggro: 0.72, focus: 0.30, nav: 0.96, idle: 0.02, retreat: 32, jumpy: 0.06, smartPU: true, smart: true },
-    { name: 'Extreme',     think: 0.17, attack: 0.82, block: 0.50, pu: 0.95, air: 0.55, kick: 0.45, aggro: 0.92, focus: 0.34, nav: 1.00, idle: 0.00, retreat: 20, jumpy: 0.06, smartPU: true, smart: true },
-    { name: 'The Red Castle', think: 0.17, attack: 0.80, block: 0.52, pu: 1.00, air: 0.55, kick: 0.40, aggro: 0.85, focus: 0.32, nav: 1.00, idle: 0.00, retreat: 30, jumpy: 0.05, smartPU: true, smart: true },
+    { name: 'Beginner',    think: 0.70, attack: 0.18, block: 0.04, pu: 0.25, air: 0.03, kick: 0.08, aggro: 0.25, focus: 0.07, nav: 0.40, idle: 0.22, retreat: 15, jumpy: 0.03, upper: 0.02, combo: 0.00, counter: 0.00, seek: 0.00 },
+    { name: 'Easy',        think: 0.60, attack: 0.28, block: 0.06, pu: 0.30, air: 0.05, kick: 0.15, aggro: 0.35, focus: 0.09, nav: 0.50, idle: 0.15, retreat: 20, jumpy: 0.04, upper: 0.05, combo: 0.00, counter: 0.00, seek: 0.02 },
+    { name: 'Moderate',    think: 0.50, attack: 0.38, block: 0.08, pu: 0.35, air: 0.08, kick: 0.25, aggro: 0.40, focus: 0.12, nav: 0.80, idle: 0.10, retreat: 22, jumpy: 0.05, upper: 0.15, combo: 0.00, counter: 0.00, seek: 0.05 },
+    { name: 'Moderate',    think: 0.44, attack: 0.45, block: 0.30, pu: 0.40, air: 0.10, kick: 0.35, aggro: 0.45, focus: 0.15, nav: 0.85, idle: 0.08, retreat: 25, jumpy: 0.05, upper: 0.25, combo: 0.10, counter: 0.00, seek: 0.08 },
+    { name: 'Challenging', think: 0.36, attack: 0.60, block: 0.32, pu: 0.45, air: 0.14, kick: 0.42, aggro: 0.62, focus: 0.22, nav: 0.88, idle: 0.05, retreat: 25, jumpy: 0.06, upper: 0.35, combo: 0.20, counter: 0.15, seek: 0.12 },
+    { name: 'Hard',        think: 0.31, attack: 0.64, block: 0.36, pu: 0.50, air: 0.45, kick: 0.45, aggro: 0.66, focus: 0.25, nav: 0.92, idle: 0.04, retreat: 28, jumpy: 0.07, upper: 0.45, combo: 0.30, counter: 0.30, seek: 0.16 },
+    { name: 'Hard',        think: 0.28, attack: 0.68, block: 0.40, pu: 0.95, air: 0.45, kick: 0.48, aggro: 0.68, focus: 0.27, nav: 0.92, idle: 0.03, retreat: 30, jumpy: 0.06, smartPU: true, upper: 0.50, combo: 0.40, counter: 0.45, seek: 0.20 },
+    { name: 'Very Hard',   think: 0.22, attack: 0.74, block: 0.48, pu: 0.95, air: 0.50, kick: 0.50, aggro: 0.72, focus: 0.30, nav: 0.96, idle: 0.02, retreat: 32, jumpy: 0.06, smartPU: true, smart: true, upper: 0.55, combo: 0.55, counter: 0.60, seek: 0.26 },
+    { name: 'Extreme',     think: 0.17, attack: 0.82, block: 0.50, pu: 0.95, air: 0.55, kick: 0.52, aggro: 0.92, focus: 0.34, nav: 1.00, idle: 0.00, retreat: 20, jumpy: 0.06, smartPU: true, smart: true, upper: 0.62, combo: 0.70, counter: 0.75, seek: 0.32 },
+    { name: 'The Red Castle', think: 0.17, attack: 0.80, block: 0.52, pu: 1.00, air: 0.55, kick: 0.50, aggro: 0.85, focus: 0.32, nav: 1.00, idle: 0.00, retreat: 30, jumpy: 0.05, smartPU: true, smart: true, upper: 0.60, combo: 0.65, counter: 0.70, seek: 0.30 },
   ],
   classicDifficulty: { easy: 1, normal: 4, hard: 7 },  // Quick Battle uses these round presets (index into rounds)
   defaultDifficulty: 'easy',
@@ -360,8 +368,9 @@ const FONT = '"Arial Rounded MT Bold","Trebuchet MS",Verdana,system-ui,sans-seri
 const PU_INFO = {
   A: { name: 'GIANT!',   color: '#ff7a1a', dur: () => CONFIG.powerups.giant.duration },
   B: { name: 'BLASTER!', color: '#9b4dff', dur: () => CONFIG.powerups.blaster.duration },
-  C: { name: 'SPEED!',   color: '#00a3e0', dur: () => CONFIG.powerups.speed.duration },
-  D: { name: 'SHIELD!',  color: '#13b5a0', dur: () => CONFIG.powerups.shield.duration },
+  C: { name: 'SWORD!',   color: '#e0b020', dur: () => CONFIG.powerups.sword.duration },
+  D: { name: 'SUPER JUMP!', color: '#00a3e0', dur: () => CONFIG.powerups.speed.duration },
+  S: { name: 'SHIELD!',  color: '#13b5a0', dur: () => CONFIG.powerups.shield.duration },   // not in the V3 pool
 };
 
 /* =====================================================================
@@ -433,17 +442,26 @@ const sfx = {
   kick()    { A.noise(0.14, 0.12, 1400); A.tone(300, 150, 0.1, 'square', 0.04); },
   hit()     { A.tone(240, 90, 0.12, 'square', 0.11); A.noise(0.08, 0.16, 1300); },
   heavy()   { A.tone(150, 40, 0.3, 'sine', 0.3); A.tone(110, 50, 0.18, 'square', 0.1); A.noise(0.22, 0.28, 500, 0, 'lowpass'); },
-  block()   { A.tone(950, 720, 0.07, 'triangle', 0.14); A.tone(1400, 1200, 0.05, 'triangle', 0.07, 0.03); },
+  block()   { A.tone(950, 720, 0.07, 'triangle', 0.14); A.tone(1400, 1200, 0.05, 'triangle', 0.07, 0.03); A.tone(2600, 2500, 0.12, 'sine', 0.04, 0.01); },   // CLANG
   bubble()  { A.tone(600, 900, 0.08, 'sine', 0.12); },
   collect() { [523, 659, 784, 1047].forEach((f, i) => A.tone(f, 0, 0.09, 'square', 0.06, i * 0.05)); },
   activate(t) {
     if (t === 'A') { A.tone(90, 260, 0.45, 'sawtooth', 0.09, 0.2); A.tone(60, 180, 0.45, 'square', 0.05, 0.2); }
     if (t === 'B') { A.tone(1800, 300, 0.25, 'square', 0.06, 0.2); A.tone(2400, 600, 0.2, 'sine', 0.05, 0.3); }
-    if (t === 'C') { [660, 880, 1100, 1320, 1760].forEach((f, i) => A.tone(f, 0, 0.06, 'square', 0.05, 0.2 + i * 0.04)); }
-    if (t === 'D') { [400, 600, 500, 800].forEach((f, i) => A.tone(f, f * 1.3, 0.1, 'sine', 0.09, 0.2 + i * 0.07)); }
+    if (t === 'C') { A.tone(1200, 2400, 0.25, 'triangle', 0.06, 0.2); A.tone(2400, 1800, 0.35, 'sine', 0.05, 0.3); A.noise(0.2, 0.06, 5000, 0.2, 'highpass'); }
+    if (t === 'D') { [660, 880, 1100, 1320, 1760].forEach((f, i) => A.tone(f, 0, 0.06, 'square', 0.05, 0.2 + i * 0.04)); }
+    if (t === 'S') { [400, 600, 500, 800].forEach((f, i) => A.tone(f, f * 1.3, 0.1, 'sine', 0.09, 0.2 + i * 0.07)); }
   },
+  swingUp() { A.noise(0.12, 0.1, 1800, 0, 'bandpass'); A.tone(260, 620, 0.12, 'triangle', 0.04); },
+  slash()   { A.noise(0.12, 0.12, 4200, 0, 'highpass'); A.tone(1800, 900, 0.08, 'sine', 0.03); },
+  pop()     { A.tone(520, 180, 0.07, 'square', 0.09); A.noise(0.05, 0.12, 2400); },
+  wham()    { A.tone(200, 70, 0.16, 'square', 0.12); A.noise(0.12, 0.22, 900, 0, 'lowpass'); },
+  powUp()   { A.tone(180, 520, 0.14, 'square', 0.1); A.noise(0.1, 0.18, 1600); },
+  boom()    { A.tone(140, 35, 0.4, 'sine', 0.35); A.tone(90, 40, 0.25, 'square', 0.1); A.noise(0.32, 0.32, 380, 0, 'lowpass'); },
+  swish()   { A.noise(0.08, 0.16, 3200, 0, 'highpass'); A.tone(700, 240, 0.1, 'sawtooth', 0.06); },
+  zap()     { A.tone(1600, 200, 0.12, 'sawtooth', 0.07); A.noise(0.06, 0.1, 3000); },
   shoot()   { A.tone(1100, 380, 0.1, 'sine', 0.1); A.tone(1500, 600, 0.06, 'square', 0.03); },
-  pop()     { A.noise(0.15, 0.2, 3200); A.tone(1300, 220, 0.16, 'sine', 0.13); },
+  bubblePop() { A.noise(0.15, 0.2, 3200); A.tone(1300, 220, 0.16, 'sine', 0.13); },
   tick()    { A.tone(1500, 0, 0.04, 'square', 0.04); },
   ko()      { A.tone(160, 35, 0.5, 'sine', 0.3); A.noise(0.4, 0.25, 600, 0, 'lowpass'); A.tone(900, 140, 0.6, 'triangle', 0.1, 0.1); },
   stomp()   { A.tone(120, 40, 0.3, 'sine', 0.3); A.noise(0.3, 0.3, 300, 0, 'lowpass'); },
@@ -461,6 +479,8 @@ const sfx = {
   firework(){ A.noise(0.3, 0.12, 2500); },
 };
 
+const HIT_SFX = { 'POP!': () => sfx.pop(), 'WHAM!': () => sfx.wham(), 'POW!': () => sfx.powUp(), 'BOOM!': () => sfx.boom(), 'SWISH!': () => sfx.swish(), 'ZAP!': () => sfx.zap() };
+
 /* =====================================================================
    4. INPUT — Arrow keys + Space (plus Esc / Enter for menus) and touch
    ===================================================================== */
@@ -471,7 +491,16 @@ const GAME_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'S
 function human() { return game.fighters.find(f => f.isHuman); }
 const inMatch = () => ['intro', 'playing', 'roundClear', 'ending'].includes(game.state);
 function bufferJump() { const h = human(); if (h && inMatch()) h.ctrl.jumpBuf = CONFIG.controls.buffer; }
-function bufferAttack() { const h = human(); if (h && inMatch()) h.ctrl.atkBuf = CONFIG.controls.buffer; }
+let lastHoriz = 0;   // most recently pressed horizontal arrow: -1 left, 1 right
+const upHeld = () => !!(keys.ArrowUp || [...touch.btns.values()].includes('jump'));
+function horizHeld() {
+  const l = !!(keys.ArrowLeft || touch.left), r = !!(keys.ArrowRight || touch.right);
+  return l && r ? (lastHoriz || 1) : l ? -1 : r ? 1 : 0;
+}
+// Direction is read the moment Space is pressed: Up beats Left/Right, Left/Right beat a plain punch.
+function attackDir() { return upHeld() ? 'up' : ({ '-1': 'left', '1': 'right' })[horizHeld()] || null; }
+function bufferAttack() { const h = human(); if (h && inMatch()) { h.ctrl.atkBuf = CONFIG.controls.buffer; h.ctrl.atkDir = attackDir(); } }
+function lateDirection(dir) { const h = human(); if (h && inMatch()) h.lateDir(dir); }   // arrow pressed a hair after Space
 function bufferDrop() { const h = human(); if (h && inMatch()) h.ctrl.dropBuf = CONFIG.controls.buffer; }
 const modalOpen = () => ui.how.classList.contains('show') || ui.vers.classList.contains('show');
 function closeModals() { ui.how.classList.remove('show'); ui.vers.classList.remove('show'); if (game.state === 'menu') ui.play.focus({ preventScroll: true }); }
@@ -498,7 +527,11 @@ addEventListener('keydown', e => {
   }
   if (!GAME_KEYS.has(code)) return;
   if (!e.repeat) {
-    if (code === 'ArrowUp') bufferJump();
+    if (code === 'ArrowLeft') lastHoriz = -1;
+    if (code === 'ArrowRight') lastHoriz = 1;
+    keys[code] = true;
+    if (code === 'ArrowUp') { bufferJump(); lateDirection('up'); }
+    if (code === 'ArrowLeft' || code === 'ArrowRight') lateDirection(code === 'ArrowLeft' ? 'left' : 'right');
     if (code === 'Space') bufferAttack();
   }
   keys[code] = true;
@@ -517,15 +550,16 @@ document.addEventListener('touchmove', e => { if (!e.target.closest('.screen')) 
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 function readHuman(f) {
-  const c = f.ctrl;
-  c.left = !!(keys.ArrowLeft || touch.left);
-  c.right = !!(keys.ArrowRight || touch.right);
+  const c = f.ctrl, hz = horizHeld();
+  c.left = hz < 0; c.right = hz > 0;   // both held: the most recently pressed one wins
+  c.up = upHeld();
   c.down = c.block = !!(keys.ArrowDown || touch.block);
 }
 function setupTouch() {
   const pad = document.getElementById('tPad'), sides = pad.querySelectorAll('.side');
   const padUpdate = () => {
     let l = false, r = false; for (const d of touch.pads.values()) { if (d < 0) l = true; else r = true; }
+    if (l && !touch.left) { lastHoriz = -1; lateDirection('left'); } if (r && !touch.right) { lastHoriz = 1; lateDirection('right'); }
     touch.left = l; touch.right = r; sides[0].classList.toggle('on', l); sides[1].classList.toggle('on', r);
   };
   const padDir = e => { const b = pad.getBoundingClientRect(); return e.clientX < b.left + b.width / 2 ? -1 : 1; };
@@ -539,7 +573,7 @@ function setupTouch() {
     el.addEventListener('pointerdown', e => {
       e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {}
       touch.btns.set(e.pointerId, b); upd();
-      if (b === 'jump') bufferJump(); else if (b === 'atk') bufferAttack(); else if (b === 'drop') bufferDrop();
+      if (b === 'jump') { bufferJump(); lateDirection('up'); } else if (b === 'atk') bufferAttack(); else if (b === 'drop') bufferDrop();
     });
     const end = e => { if (touch.btns.get(e.pointerId) === b) touch.btns.delete(e.pointerId); upd(); };
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => el.addEventListener(t, end));
@@ -704,7 +738,7 @@ function drawLava(c) {
 const OUT = '#2b1a12', BODY = '#fff0d4', BODY2 = '#f0d9ae';
 function basePose() {
   return { facing: 1, sx: 1, sy: 1, rot: 0, spin: 0, bob: 0, alpha: 1, flash: 0, eyes: 'normal', mouth: 'smile', brows: false,
-    armF: [17, -19], armB: [-17, -19], legF: [8, -3], legB: [-8, -3], capTilt: 0, blaster: false, punch: 0, punchB: 0, whirl: 0, guard: false, recoil: 0, blink: false, kickLeg: false, lines: 0 };
+    armF: [17, -19], armB: [-17, -19], legF: [8, -3], legB: [-8, -3], capTilt: 0, blaster: false, punch: 0, punchB: 0, whirl: 0, guard: false, recoil: 0, blink: false, kickLeg: false, lines: 0, sword: null, blasterAng: 0, upLines: 0 };
 }
 function ell(ctx, x, y, rx, ry, fill, lw = 4) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw; ctx.stroke(); }
 function line(ctx, x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
@@ -742,7 +776,9 @@ function drawMush(ctx, x, y, s, colKey, p) {
   ctx.restore();
   capPath(); ctx.strokeStyle = OUT; ctx.lineWidth = 4.5; ctx.stroke();
   ctx.restore();
-  if (p.blaster) drawBlaster(ctx, p.armF[0], p.armF[1], p.recoil);
+  if (p.upLines) { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 4; for (const lx of [8, 20, 32]) line(ctx, lx, -30 + lx * 0.3, lx, 6 + lx * 0.3); ctx.restore(); }
+  if (p.sword !== null) drawSword(ctx, p.armF[0], p.armF[1], p.sword);
+  if (p.blaster) drawBlaster(ctx, p.armF[0], p.armF[1], p.recoil, p.blasterAng);
   ell(ctx, p.armF[0], p.armF[1], 6 + p.punch * 3, 6 + p.punch * 3, F(BODY));
   if (p.punch > 0.6 || p.punchB > 0.6) {
     const a = p.punch > p.punchB ? p.armF : p.armB;
@@ -786,8 +822,17 @@ function drawFace(ctx, p) {
     case 'yell': ctx.beginPath(); ctx.moveTo(mx - 5, my - 3); ctx.lineTo(mx + 5, my - 3); ctx.lineTo(mx + 2, my + 4); ctx.lineTo(mx - 3, my + 4); ctx.closePath(); ctx.fill(); ctx.stroke(); break;
   }
 }
-function drawBlaster(ctx, ax, ay, recoil) {
-  ctx.save(); ctx.translate(ax - recoil * 5, ay);
+function drawSword(ctx, ax, ay, ang) {
+  ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang);
+  ctx.lineWidth = 3; ctx.strokeStyle = OUT;
+  ctx.fillStyle = '#e9eef5'; ctx.beginPath(); ctx.moveTo(8, -5); ctx.lineTo(56, -4); ctx.lineTo(66, 0); ctx.lineTo(56, 4); ctx.lineTo(8, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(12, -3, 40, 2);
+  ctx.fillStyle = '#f7c12b'; rr(ctx, 4, -11, 6, 22, 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7a4a2a'; rr(ctx, -9, -3.5, 14, 7, 2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function drawBlaster(ctx, ax, ay, recoil, ang = 0) {
+  ctx.save(); ctx.translate(ax, ay); if (ang) ctx.rotate(ang); ctx.translate(-recoil * 5, 0);
   ctx.lineWidth = 3; ctx.strokeStyle = OUT;
   ctx.fillStyle = '#a855f7'; rr(ctx, -4, -7, 28, 12, 4); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#facc15'; rr(ctx, 22, -9, 8, 16, 2); ctx.fill(); ctx.stroke();
@@ -814,40 +859,39 @@ class Fighter {
   constructor(colorKey, start, isHuman) {
     this.colorKey = colorKey; this.col = CONFIG.characters[colorKey]; this.isHuman = isHuman;
     this.health = this.shownHealth = this.ghostHealth = CONFIG.fighter.health;
-    this.ctrl = { left: false, right: false, down: false, block: false, jumpBuf: 0, atkBuf: 0, dropBuf: 0 };
-    this.stats = { dmg: 0, kos: 0 }; this.hitSet = new Set(); this.place = 0; this.anim = Math.random() * 5;
+    this.ctrl = { left: false, right: false, up: false, down: false, block: false, jumpBuf: 0, atkBuf: 0, atkDir: null, dropBuf: 0 };
+    this.stats = { dmg: 0, kos: 0, stomps: 0 }; this.hitSet = new Set(); this.place = 0; this.anim = Math.random() * 5;
     this.reset(start);
   }
   reset(start) {
     Object.assign(this, { x: start.x, y: start.y, vx: 0, vy: 0, alive: true, onGround: true, standOn: null, jumpsLeft: 1,
-      attackT: 0, attackDur: 1, attackKind: null, attackCd: 0, move: null, comboStep: 0, lastAtkT: -9, lastWasJab: false,
-      hitstun: 0, invuln: 0, blocking: false, dropT: 0, scale: 1, power: null, sx: 1, sy: 1, walkT: 0, moveHeld: 0,
-      collectT: 0, elimT: 0, victory: false, trail: [], trailT: 0, combo: 0, comboT: -9, stomping: false, stompT: 0,
-      lavaCd: 0, burnT: 0, lastHitBy: null, lastHitTime: -99, ghostHold: 0 });
+      attackT: 0, attackDur: 1, attackKind: null, attackDir: null, attackStart: -9, attackCd: 0, move: null, punchAlt: false, lastShot: null,
+      hitstun: 0, invuln: 0, blocking: false, blockT: 0, dropT: 0, scale: 1, power: null, sx: 1, sy: 1, walkT: 0, moveHeld: 0,
+      collectT: 0, elimT: 0, victory: false, trail: [], trailT: 0, combo: 0, comboT: -9, stomping: false, bounceT: 0,
+      lavaCd: 0, burnT: 0, jumpStart: -9, lastHitBy: null, lastHitTime: -99, ghostHold: 0 });
     this.facing = start.x < W / 2 ? 1 : -1;
-    this.ctrl.jumpBuf = this.ctrl.atkBuf = this.ctrl.dropBuf = 0;
+    this.ctrl.jumpBuf = this.ctrl.atkBuf = this.ctrl.dropBuf = 0; this.ctrl.atkDir = null;
   }
   get hw() { return CONFIG.fighter.width * this.scale / 2; }
   get h() { return CONFIG.fighter.height * this.scale; }
-  speedMult() { const p = this.power; return p?.type === 'A' ? CONFIG.powerups.giant.speedMult : p?.type === 'C' ? CONFIG.powerups.speed.moveMult : 1; }
+  speedMult() { const p = this.power; return p?.type === 'A' ? CONFIG.powerups.giant.speedMult : p?.type === 'D' ? CONFIG.powerups.speed.moveMult : 1; }
   animState() {
     if (!this.alive) return 'ko';
     if (this.victory) return 'victory';
     if (this.hitstun > 0) return 'hurt';
     if (this.blocking) return 'block';
-    if (this.stomping) return 'stomp';
     if (this.attackT > 0) return this.attackKind;
-    if (!this.onGround) return this.vy < 0 ? 'jump' : 'fall';
+    if (!this.onGround) return this.bounceT > 0 ? 'bounce' : this.vy < 0 ? 'jump' : 'fall';
     if (Math.abs(this.vx) > 30) return Math.abs(this.vx) > CONFIG.fighter.walkSpeed * this.speedMult() * 1.08 ? 'run' : 'walk';
     return 'idle';
   }
 
   update(dt) {
-    const FC = CONFIG.fighter, c = this.ctrl;
+    const FC = CONFIG.fighter, CC = CONFIG.combat, c = this.ctrl;
     this.anim += dt;
     c.jumpBuf -= dt; c.atkBuf -= dt; c.dropBuf -= dt;
     this.attackT = Math.max(0, this.attackT - dt); this.attackCd -= dt; this.hitstun -= dt; this.invuln -= dt;
-    this.dropT -= dt; this.collectT -= dt; this.lavaCd -= dt; this.burnT -= dt;
+    this.dropT -= dt; this.collectT -= dt; this.lavaCd -= dt; this.burnT -= dt; this.bounceT -= dt;
     this.sx += (1 - this.sx) * Math.min(1, dt * 12); this.sy += (1 - this.sy) * Math.min(1, dt * 12);
     this.shownHealth = approach(this.shownHealth, this.health, dt * 90);
     if (this.ghostHealth > this.shownHealth) this.ghostHealth = approach(this.ghostHealth, this.shownHealth, dt * (this.ghostHold > 0 ? 0 : 60));
@@ -861,56 +905,63 @@ class Fighter {
     }
     if (this.power) {
       this.power.time -= dt;
-      if (this.power.type === 'D' && this.power.time < CONFIG.powerups.shield.warnTime) { this.power.tick = (this.power.tick || 0) - dt; if (this.power.tick <= 0) { this.power.tick = 0.5; if (this.isHuman) sfx.tick(); } }
+      if (this.power.type === 'S' && this.power.time < CONFIG.powerups.shield.warnTime) { this.power.tick = (this.power.tick || 0) - dt; if (this.power.tick <= 0) { this.power.tick = 0.5; if (this.isHuman) sfx.tick(); } }
       if (this.power.time <= 0) this.endPower(true);
     }
     const targetScale = this.power?.type === 'A' ? CONFIG.powerups.giant.scale : 1;
     this.scale = approach(this.scale, targetScale, dt * 3);
 
     const canAct = game.state === 'playing' && this.hitstun <= 0 && !this.victory;
+    // Down + Space on a platform drops through it (a movement, not an attack)
     if (canAct && this.onGround && this.standOn && (c.dropBuf > 0 || (c.down && c.atkBuf > 0))) {
       this.dropT = 0.22; this.onGround = false; this.standOn = null; this.y += 3; this.vy = 120; c.dropBuf = 0; c.atkBuf = 0;
     }
-    this.blocking = canAct && c.block && this.onGround && this.attackT <= 0;
+    // BLOCK PRIORITY: Down always wins. It cancels the current swing, swallows buffered attacks and stops new ones.
+    const wasBlocking = this.blocking;
+    this.blocking = canAct && c.block;
+    if (this.blocking) {
+      if (!wasBlocking) { this.blockT = 0; this.sx = 1.12; this.sy = 0.86; }
+      this.blockT += dt;
+      if (this.attackT > 0) { this.attackT = 0; this.move = null; }
+      c.atkBuf = 0;
+    }
 
-    // horizontal movement (kicks and stomps take over momentum)
-    const locked = this.stomping || (this.attackT > 0 && this.attackKind === 'kick');
+    // horizontal movement (blocking restricts it)
     let dir = 0;
-    if (canAct && !this.blocking && !locked) dir = (c.right ? 1 : 0) - (c.left ? 1 : 0);
-    if (dir) { this.moveHeld += dt; if (this.attackT <= 0) this.facing = dir; } else if (!locked) this.moveHeld = 0;
+    if (canAct && !this.blocking) dir = (c.right ? 1 : 0) - (c.left ? 1 : 0);
+    if (dir) { this.moveHeld += dt; if (this.attackT <= 0) this.facing = dir; } else this.moveHeld = 0;
     const maxV = (this.moveHeld > FC.runAfter ? FC.runSpeed : FC.walkSpeed) * this.speedMult();
-    let acc = this.hitstun > 0 ? FC.hurtFriction : this.onGround ? (dir ? FC.accel : FC.friction) : FC.airAccel;
-    if (locked) acc = this.stomping ? 400 : 900;
-    if (this.power?.type === 'C') acc *= this.onGround ? 1.4 : CONFIG.powerups.speed.airMult;
-    if (this.attackT > 0 && this.attackKind === 'haymaker') acc *= 0.4;
+    let acc = this.hitstun > 0 ? FC.hurtFriction : this.onGround ? (dir || this.blocking ? (this.blocking ? FC.friction : FC.accel) : FC.friction) : FC.airAccel;
+    if (this.blocking && !this.onGround && this.hitstun <= 0) acc *= CC.blockAirControl;
+    if (this.power?.type === 'D') acc *= this.onGround ? 1.4 : CONFIG.powerups.speed.airMult;
+    if (this.attackT > 0 && this.attackKind === 'kick' && this.onGround) acc *= 0.35;   // kicks carry their momentum
     this.vx = approach(this.vx, dir * maxV, acc * dt);
     if (this.onGround && dir) this.walkT += dt * (Math.abs(this.vx) / FC.walkSpeed);
 
     // jump / multi-jump
-    if (canAct && c.jumpBuf > 0 && !this.blocking && !this.stomping) {
-      const jm = this.power?.type === 'C' ? Math.sqrt(CONFIG.powerups.speed.jumpHeightMult) : 1;
+    if (canAct && c.jumpBuf > 0 && !this.blocking) {
+      const jm = this.power?.type === 'D' ? Math.sqrt(CONFIG.powerups.speed.jumpHeightMult) : 1;
       if (this.onGround) {
-        this.vy = -FC.jumpVelocity * jm; this.onGround = false; this.standOn = null; c.jumpBuf = 0;
+        const hop = this.attackKind === 'uppercut' && this.attackT > 0 && game.time - this.attackStart < CC.upHopWindow;
+        this.vy = hop ? -CC.upHop : -FC.jumpVelocity * jm; this.onGround = false; this.standOn = null; c.jumpBuf = 0; this.jumpStart = hop ? -9 : game.time;
         this.sx = 0.75; this.sy = 1.28; sfx.jump(); dust(this.x, this.y, 5);
+        if (jm > 1) ring(this.x, this.y, '#7fdcff', 8, 46, 0.3);
       } else if (this.jumpsLeft > 0) {
         this.vy = -FC.doubleJumpVelocity * jm; this.jumpsLeft--; c.jumpBuf = 0;
         this.sx = 0.8; this.sy = 1.2; sfx.dbl(); ring(this.x, this.y, '#ffffff', 8, 34, 0.3);
       }
     }
-    if (canAct && c.atkBuf > 0 && this.attackCd <= 0 && !this.blocking && !this.stomping && !(c.down && this.standOn && this.onGround)) { c.atkBuf = 0; this.startAttack(); }
-
-    // stomp: hop, then slam
-    if (this.stomping) { this.stompT += dt; if (this.stompT > 0.12) this.vy = 1500; }
+    if (canAct && c.atkBuf > 0 && this.attackCd <= 0 && !this.blocking) { c.atkBuf = 0; this.startAttack(c.atkDir); c.atkDir = null; }
 
     // gravity + integrate
-    if (!(this.stomping && this.stompT > 0.12)) this.vy = Math.min(this.vy + CONFIG.physics.gravity * dt, CONFIG.physics.maxFall);
+    this.vy = Math.min(this.vy + CONFIG.physics.gravity * dt, CONFIG.physics.maxFall);
     const prevY = this.y, wasAir = !this.onGround, landV = this.vy;
     this.x += this.vx * dt; this.y += this.vy * dt;
     const L = CONFIG.world.wallL + this.hw, R = CONFIG.world.wallR - this.hw;
     if (this.x < L) { this.x = L; this.vx = this.hitstun > 0 ? Math.abs(this.vx) * 0.3 : Math.max(0, this.vx); }
     if (this.x > R) { this.x = R; this.vx = this.hitstun > 0 ? -Math.abs(this.vx) * 0.3 : Math.min(0, this.vx); }
     if (this.y - this.h < CONFIG.world.ceiling) { this.y = CONFIG.world.ceiling + this.h; if (this.vy < 0) this.vy = 0; }
-    if (this.stomping && this.stompT > 0.12) this.checkStomp();
+    if (wasAir && game.state === 'playing') this.checkHeadStomp(prevY);
     this.onGround = false; let land = null;
     if (this.y >= GROUND) { this.y = GROUND; land = 'ground'; }
     else if (this.vy >= 0 && this.dropT <= 0) {
@@ -920,11 +971,10 @@ class Fighter {
     if (land) {
       if (land === 'ground' && game.lava) { this.lavaHit(); }
       else {
-        this.onGround = true; this.standOn = land === 'ground' ? null : land;
-        this.jumpsLeft = 1 + (this.power?.type === 'C' ? CONFIG.powerups.speed.extraJumps : 0);
+        this.onGround = true; this.standOn = land === 'ground' ? null : land; this.bounceT = 0;
+        this.jumpsLeft = 1 + (this.power?.type === 'D' ? CONFIG.powerups.speed.extraJumps : 0);
         if (this.vy > 0) this.vy = 0;
-        if (this.stomping) this.stompLand();
-        else if (wasAir && landV > 350) {
+        if (wasAir && landV > 350) {
           this.sx = 1.3; this.sy = 0.72; dust(this.x, this.y, 4 + (this.scale > 1.3 ? 6 : 0));
           if (this.scale > 1.3) { game.shake = Math.max(game.shake, 5); sfx.land(); } else if (landV > 900) sfx.land();
         }
@@ -934,109 +984,136 @@ class Fighter {
       const el = this.attackDur - this.attackT;
       if (el >= this.move.active[0] && el <= this.move.active[1]) this.checkMelee();
     }
-    if (this.power?.type === 'C') { this.trailT -= dt; if (this.trailT <= 0) { this.trailT = 0.035; this.trail.push({ x: this.x, y: this.y, life: 0.25 }); } }
+    if (this.power?.type === 'D') { this.trailT -= dt; if (this.trailT <= 0) { this.trailT = 0.035; this.trail.push({ x: this.x, y: this.y, life: 0.25 }); } }
     for (const t of this.trail) t.life -= dt;
     while (this.trail.length && this.trail[0].life <= 0) this.trail.shift();
     if (this.burnT > 0 && Math.random() < 0.3) addP({ k: 'sq', x: this.x + rnd(-14, 14), y: this.y - rnd(0, this.h), vx: rnd(-30, 30), vy: rnd(-160, -60), g: 0, life: 0.4, max: 0.4, size: rnd(4, 7), color: pick(['#ff7a1a', '#ffd36a', '#555']) });
   }
 
-  startAttack() {
-    const M = CONFIG.moves, c = this.ctrl, sp = this.power?.type === 'C' ? CONFIG.powerups.speed.cooldownMult : 1;
-    if (this.power?.type === 'B') { this.shoot(); return; }
-    let name;
-    if (!this.onGround) name = c.down ? 'stomp' : 'spin';
-    else if ((c.left || c.right) && Math.abs(this.vx) > CONFIG.fighter.walkSpeed * CONFIG.combat.kickTrigger * this.speedMult()) name = 'kick';
-    else {
-      const chain = this.lastWasJab && game.time - this.lastAtkT < CONFIG.combat.comboWindow && this.comboStep < 2;
-      this.comboStep = chain ? this.comboStep + 1 : 0;
-      name = ['jab', 'cross', 'haymaker'][this.comboStep];
-    }
-    const m = M[name];
-    this.move = m; this.attackKind = name; this.hitSet.clear(); this.attackCd = m.cd * sp; this.lastAtkT = game.time;
-    this.lastWasJab = name === 'jab' || name === 'cross';
-    if (name === 'stomp') { this.stomping = true; this.stompT = 0; this.vy = -380; this.attackT = 0; sfx.swingHeavy(); return; }
+  // dir: null (plain Space), 'left', 'right' or 'up' — read when Space was pressed
+  startAttack(dir) {
+    const M = CONFIG.moves, CC = CONFIG.combat, pw = this.power?.type, sp = pw === 'D' ? CONFIG.powerups.speed.cooldownMult : 1;
+    if (dir === 'left') this.facing = -1; else if (dir === 'right') this.facing = 1;
+    this.attackDir = dir; this.attackStart = game.time;
+    if (pw === 'B') { this.shoot(dir); return; }
+    const name = pw === 'C' ? 'sword' : dir === 'up' ? 'uppercut' : dir ? 'kick' : 'punch';
+    const m = M[name], f = this.facing, sc = this.scale;
+    this.move = m; this.attackKind = name; this.hitSet.clear(); this.attackCd = m.cd * sp;
     this.attackT = this.attackDur = m.dur;
-    if (name === 'kick') { this.vx = this.facing * m.lunge * (this.power?.type === 'C' ? 1.2 : 1); sfx.kick(); dust(this.x, this.y, 3); }
-    else if (name === 'haymaker') { this.vx += this.facing * 160; sfx.swingHeavy(); }
-    else { this.vx += this.facing * (m.step || 0); sfx.swing(); }
+    if (m.step) this.vx = clamp(this.vx + f * m.step * (this.onGround ? 1 : 0.5), -CONFIG.fighter.runSpeed * 1.6, CONFIG.fighter.runSpeed * 1.6);
+    const cx = this.x, cy = this.y - this.h * 0.5;
+    // Up + Space pressed together on the ground: the jump that Up started becomes a short hop, so the uppercut connects
+    if (name === 'uppercut' && !this.onGround && this.vy < -CC.upHop && game.time - this.jumpStart < CC.upHopWindow) this.vy = -CC.upHop;
+    if (name === 'punch') { this.punchAlt = !this.punchAlt; sfx.swing(); }
+    else if (name === 'kick') { sfx.kick(); if (this.onGround) dust(this.x, this.y, 3); swoosh(cx + f * 10 * sc, cy + 10 * sc, 46 * sc, f, 'kick'); }
+    else if (name === 'uppercut') { sfx.swingUp(); swoosh(cx + f * 14 * sc, cy - 6 * sc, 44 * sc, f, 'up'); }
+    else if (name === 'sword') { sfx.slash(); swoosh(cx + f * 10 * sc, cy - 4 * sc, 70 * sc, f, dir === 'up' ? 'up' : 'side', '#fff3b0'); }
+  }
+  // an arrow pressed just after Space still counts (people rarely hit both on the same millisecond)
+  lateDir(dir) {
+    const c = this.ctrl;
+    if (c.atkBuf > 0 && !c.atkDir) { c.atkDir = dir; return; }
+    if (this.attackT <= 0 || this.attackDir || game.time - this.attackStart > CONFIG.combat.lateDirection || this.hitSet.size || this.blocking) return;
+    if (this.attackKind === 'shoot') {
+      const p = this.lastShot; if (!p || !game.projectiles.includes(p)) return;
+      game.projectiles.splice(game.projectiles.indexOf(p), 1);
+    } else if (this.attackKind !== 'punch' && this.attackKind !== 'sword') return;
+    this.startAttack(dir);
   }
   dmgMult() { return this.power?.type === 'A' ? CONFIG.powerups.giant.damageMult : 1; }
   kbMult() { return this.power?.type === 'A' ? CONFIG.powerups.giant.knockbackMult : 1; }
+  hitbox() {
+    const m = this.move, sc = this.scale, range = m.range * sc, hw = this.hw, f = this.facing;
+    if (this.attackDir === 'up' && m.up) {   // uppercut / upward slash: in front and above the head
+      const fr = this.attackKind === 'sword' ? hw + 26 * sc : hw + range, bk = this.attackKind === 'sword' ? hw + 26 * sc : hw * 0.5;
+      return { x1: f > 0 ? this.x - bk : this.x - fr, x2: f > 0 ? this.x + fr : this.x + bk, y1: this.y - this.h - m.up * sc, y2: this.y - this.h * 0.15 };
+    }
+    return { x1: f > 0 ? this.x : this.x - hw - range, x2: f > 0 ? this.x + hw + range : this.x, y1: this.y - this.h * 1.05, y2: this.y - this.h * 0.05 };
+  }
   checkMelee() {
-    const m = this.move, range = m.range * this.scale;
-    let x1, x2;
-    if (m.both) { x1 = this.x - this.hw - range; x2 = this.x + this.hw + range; }
-    else if (this.facing > 0) { x1 = this.x; x2 = this.x + this.hw + range; }
-    else { x1 = this.x - this.hw - range; x2 = this.x; }
-    const y1 = this.y - this.h * (this.attackKind === 'haymaker' ? 1.2 : 1.05), y2 = this.y - this.h * 0.05;
+    const m = this.move, b = this.hitbox(), kb = this.kbMult(), up = this.attackDir === 'up';
     for (const t of game.fighters) {
       if (t === this || !t.alive || this.hitSet.has(t)) continue;
-      if (t.x + t.hw > x1 && t.x - t.hw < x2 && t.y > y1 && t.y - t.h < y2) {
-        this.hitSet.add(t);
-        const dir = m.both ? (Math.sign(t.x - this.x) || this.facing) : this.facing, kb = this.kbMult();
-        const hx = clamp(this.x + dir * (this.hw + range * 0.5), t.x - t.hw, t.x + t.hw), hy = t.y - t.h * 0.55;
-        t.takeHit(this, m.dmg * this.dmgMult(), dir * m.kx * kb, -m.ky * kb, hx, hy, m);
+      if (t.x + t.hw > b.x1 && t.x - t.hw < b.x2 && t.y > b.y1 && t.y - t.h < b.y2) {
+        this.hitSet.add(t);   // one damage registration per swing per target
+        const dir = up ? (Math.sign(t.x - this.x) || this.facing) : this.facing;
+        const hx = clamp(this.x + dir * (this.hw + m.range * this.scale * 0.5), t.x - t.hw, t.x + t.hw), hy = up ? Math.max(t.y - t.h * 0.6, b.y1) : t.y - t.h * 0.55;
+        const counter = this.attackKind === 'uppercut' && !t.onGround && t.vy > 0 && t.y < this.y - this.h * 0.4;
+        if (t.takeHit(this, m.dmg * this.dmgMult(), dir * m.kx * kb, -m.ky * kb, hx, hy, m) && counter) floatText(t.x, t.y - t.h - 70, 'COUNTER!', '#7fdcff', 26, 0.9);
       }
     }
   }
-  checkStomp() {
+  // Landing on someone's head: big unblockable damage and a bounce. An uppercut in progress beats it.
+  checkHeadStomp(prevY) {
     const m = CONFIG.moves.stomp;
+    if (this.vy < m.minFall || this.hitstun > 0 || this.dropT > 0) return;
     for (const t of game.fighters) {
-      if (t === this || !t.alive || this.hitSet.has(t)) continue;
-      if (Math.abs(t.x - this.x) < t.hw + this.hw * 0.9 && this.y > t.y - t.h && this.y < t.y + 4 && this.y - this.h < t.y) {
-        this.hitSet.add(t);
-        t.takeHit(this, m.dmg * this.dmgMult(), (Math.sign(t.x - this.x) || this.facing) * m.kx * this.kbMult(), -m.ky * this.kbMult(), t.x, t.y - t.h * 0.8, m);
-        this.vy = -500; this.stomping = false; this.attackCd = m.cd;
+      if (t === this || !t.alive) continue;
+      const top = t.y - t.h;
+      if (!(prevY <= top + 10 && this.y >= top - 2 && Math.abs(t.x - this.x) < (t.hw + this.hw) * m.centre)) continue;   // must come down fairly squarely on the head
+      if (t.attackKind === 'uppercut' && t.attackT > 0) {   // anti-air counter
+        if (!t.hitSet.has(this)) {
+          t.hitSet.add(this); const u = CONFIG.moves.uppercut;
+          if (this.takeHit(t, u.dmg * t.dmgMult(), (Math.sign(this.x - t.x) || t.facing) * u.kx, -u.ky, this.x, this.y - 10, u)) floatText(this.x, this.y - this.h - 70, 'COUNTER!', '#7fdcff', 26, 0.9);
+        }
+        return;
+      }
+      if (t.invuln > 0) continue;
+      if (t.takeHit(this, m.dmg, (Math.sign(t.x - this.x) || this.facing) * m.kx, -m.ky, t.x, top + 8, m)) {
+        this.y = top; this.vy = -m.bounce; this.bounceT = 0.35; this.sx = 1.35; this.sy = 0.65; this.stats.stomps++;
+        t.sx = 1.5; t.sy = 0.5;
+        ring(t.x, top, '#ffffff', 10, 70 * this.scale, 0.3); dust(t.x - 20, top + 6, 3); dust(t.x + 20, top + 6, 3);
+        return;
       }
     }
   }
-  stompLand() {
-    this.stomping = false; this.attackKind = 'land'; this.attackT = this.attackDur = 0.2; this.move = null; this.attackCd = CONFIG.moves.stomp.cd;
-    this.sx = 1.45; this.sy = 0.6; sfx.stomp(); game.shake = Math.max(game.shake, 9 * this.scale);
-    ring(this.x, this.y - 4, '#ffffff', 10, CONFIG.combat.shockwaveRange * this.scale, 0.35); dust(this.x - 30, this.y, 5); dust(this.x + 30, this.y, 5);
-    for (const t of game.fighters) {
-      if (t === this || !t.alive || this.hitSet.has(t) || !t.onGround || Math.abs(t.y - this.y) > 6) continue;
-      if (Math.abs(t.x - this.x) < CONFIG.combat.shockwaveRange * this.scale) {
-        t.takeHit(this, CONFIG.combat.shockwaveDamage * this.dmgMult(), Math.sign(t.x - this.x) * 200, -450, t.x, t.y - 20, { stop: 0.05, inv: 0.3 });
-      }
-    }
-  }
-  shoot() {
-    const B = CONFIG.powerups.blaster;
-    game.projectiles.push({ x: this.x + this.facing * (this.hw + 26 * this.scale), y: this.y - this.h * 0.32, vx: this.facing * B.speed, owner: this, dist: 0, hue: rnd(0, 360), t: 0 });
-    this.attackCd = B.fireInterval; this.attackKind = 'shoot'; this.move = null; this.attackT = this.attackDur = 0.14;
-    this.vx -= this.facing * 60;
+  shoot(dir) {
+    const B = CONFIG.powerups.blaster, up = dir === 'up', sc = this.scale;
+    const p = up ? { x: this.x + this.facing * 10 * sc, y: this.y - this.h - 18 * sc, vx: 0, vy: -B.speed }
+                 : { x: this.x + this.facing * (this.hw + 26 * sc), y: this.y - this.h * 0.32, vx: this.facing * B.speed, vy: 0 };
+    Object.assign(p, { owner: this, dist: 0, hue: rnd(0, 360), t: 0 });
+    game.projectiles.push(p); this.lastShot = p;
+    this.attackCd = B.fireInterval * (this.power?.type === 'D' ? CONFIG.powerups.speed.cooldownMult : 1);
+    this.attackKind = 'shoot'; this.move = null; this.attackT = this.attackDur = 0.14;
+    if (!up) this.vx -= this.facing * 60;
     sfx.shoot();
   }
   takeHit(att, dmg, kx, ky, px, py, m) {
     if (!this.alive || this.invuln > 0) return false;
-    const C = CONFIG.combat, heavy = !!(m && m.heavy);
+    m = m || {};
+    const C = CONFIG.combat, heavy = !!m.heavy, sc = this.scale;
     if (this.power?.type === 'A') { kx *= CONFIG.powerups.giant.knockbackTaken; ky *= CONFIG.powerups.giant.knockbackTaken; }
-    let blocked = this.blocking, dealt = dmg, absorbed = 0;
-    if (blocked) { dealt *= 1 - C.blockReduction; kx *= heavy ? 0.5 : C.blockKnockback; ky = 0; }
-    dealt = Math.max(1, Math.round(dealt));
-    if (this.power?.type === 'D') {
+    const blocked = this.blocking && !m.unblockable;   // head stomps and hazards ignore blocking
+    let dealt = Math.round(blocked ? dmg * (1 - C.blockReduction) : dmg), absorbed = 0;
+    if (blocked) { kx *= C.blockKnockback; ky = 0; }
+    if (this.power?.type === 'S' && dealt > 0) {
       absorbed = Math.min(this.power.shield, dealt); this.power.shield -= absorbed; dealt -= absorbed; this.power.wobble = 1;
       if (this.power.shield <= 0) this.popShield(); else sfx.bubble();
     }
+    const wordY = s => this.y - this.h - 58 * s / 40 * 0.75 - 16;   // comic words sit above heads, never on top of the fight
     if (dealt > 0) {
       this.health = Math.max(0, this.health - dealt); att.stats.dmg += dealt; this.ghostHold = 0.35;
-      floatText(px, py - 20, '-' + dealt, blocked ? '#ffffff' : '#ffe14d', blocked ? 26 : heavy ? 40 : 32);
-    } else floatText(px, py - 20, 'BLOCKED', '#bdf4ff', 22);
-    this.lastHitBy = att; this.lastHitTime = game.time;
-    if (this.ai && att !== this && att.alive && Math.random() < 0.7) { this.ai.target = att; this.ai.retarget = rnd(2, 4); }   // grudge: hit back whoever hit you
+      floatText(px, py - 20, '-' + dealt, '#ffe14d', heavy ? 40 : 30);
+      this.lastHitBy = att; this.lastHitTime = game.time;
+      if (this.ai && att !== this && att.alive && Math.random() < 0.7) { this.ai.target = att; this.ai.retarget = rnd(2, 4); }   // grudge: hit back whoever hit you
+    }
     if (game.time - this.comboT < 1.5) this.combo++; else this.combo = 1;
     this.comboT = game.time;
     const soft = blocked || dealt === 0;
-    game.hitstop = Math.max(game.hitstop, soft ? C.hitstopBlock : (m?.stop ?? 0.05) * (att.scale > 1.3 ? 1.4 : 1));
-    if (att.alive && att !== this && (soft || heavy)) att.vx -= Math.sign(kx || att.facing) * (soft ? C.blockRecoil : C.recoil);   // attacker recoil
+    game.hitstop = Math.max(game.hitstop, soft ? C.hitstopBlock : (m.stop ?? 0.05) * (att.scale > 1.3 ? 1.3 : 1));
+    if (att.alive && att !== this && (soft || m === CONFIG.moves.kick)) att.vx -= Math.sign(kx || att.facing) * (soft ? C.blockRecoil : C.recoil);   // attacker recoil
     if (!soft) {
-      this.hitstun = heavy ? C.heavyHitstun : C.hitstun; this.invuln = m?.inv ?? C.recovery; this.vx = kx; this.vy = ky; this.onGround = false; this.standOn = null;
-      this.attackT = 0; this.stomping = false; this.sx = heavy ? 1.4 : 1.25; this.sy = heavy ? 0.7 : 0.8;
-      stars(px, py, heavy ? 10 : 6); dust(this.x, this.y, heavy ? 4 : 0);
-      if (heavy) { sfx.heavy(); burst(px, py - 30, pick(['POW!', 'BAM!', 'WHAM!', 'SMASH!', 'BOOM!'])); game.shake = Math.min(18, game.shake + 9); }
-      else { sfx.hit(); game.shake = Math.min(14, game.shake + 3 + dmg * 0.3); }
-    } else { this.invuln = 0.2; this.vx = kx * 0.6; spark(px, py); if (blocked) sfx.block(); }
+      this.hitstun = m.hs ?? 0.28; this.invuln = m.inv ?? C.recovery; this.vx = kx; this.vy = ky; this.onGround = false; this.standOn = null;
+      this.attackT = 0; this.move = null; this.sx = heavy ? 1.4 : 1.25; this.sy = heavy ? 0.7 : 0.8;
+      stars(px, py, heavy ? 12 : 5);
+      burst(this.x + rnd(-14, 14), wordY(m.size || 26), m.word || 'POP!', m.size || 26);
+      (HIT_SFX[m.word] || sfx.hit)();
+      game.shake = Math.min(18, game.shake + (heavy ? 11 : (m.size || 30) / 10));
+    } else {
+      this.invuln = 0.1; this.vx = kx * 0.6; spark(px, py);
+      if (blocked) { sfx.block(); burst(this.x + this.facing * 10, wordY(26), 'CLANG!', 26); this.sx = 0.9; this.sy = 1.06; }
+      else floatText(px, py - 20, 'ABSORBED', '#bdf4ff', 22);
+    }
     if (this.combo >= C.comboBreaker) { this.invuln = Math.max(this.invuln, 1.2); this.combo = 0; }
     if (this.health <= 0) this.eliminate();
     return true;
@@ -1048,27 +1125,27 @@ class Fighter {
     if (this.lavaCd > 0 || game.state !== 'playing') return;
     this.lavaCd = CONFIG.lava.cooldown;
     let d = CONFIG.lava.damage;
-    if (this.power?.type === 'D') { const a = Math.min(this.power.shield, d); this.power.shield -= a; d -= a; if (this.power.shield <= 0) this.popShield(); }
+    if (this.power?.type === 'S') { const a = Math.min(this.power.shield, d); this.power.shield -= a; d -= a; if (this.power.shield <= 0) this.popShield(); }
     sfx.lava(); game.shake = Math.max(game.shake, 7);
     floatText(this.x, this.y - this.h - 20, d > 0 ? 'HOT! -' + d : 'HOT!', '#ff9a2e', 32);
     if (d > 0) { this.health = Math.max(0, this.health - d); this.ghostHold = 0.35; if (this.lastHitBy && game.time - this.lastHitTime < CONFIG.combat.koCreditTime) this.lastHitBy.stats.dmg += d; }
     if (this.health <= 0) this.eliminate();
   }
   collect(type) {
-    if (this.power?.type === 'D' && type !== 'D') this.popShield(true);
-    this.power = { type, time: PU_INFO[type].dur(), max: PU_INFO[type].dur(), shield: type === 'D' ? CONFIG.powerups.shield.absorb : 0, wobble: 0 };
+    if (this.power?.type === 'S' && type !== 'S') this.popShield(true);
+    this.power = { type, time: PU_INFO[type].dur(), max: PU_INFO[type].dur(), shield: type === 'S' ? CONFIG.powerups.shield.absorb : 0, wobble: 0 };
     this.collectT = 0.5; this.sx = 0.75; this.sy = 1.3;
     sfx.collect(); sfx.activate(type); ring(this.x, this.y - this.h / 2, PU_INFO[type].color, 10, 80, 0.45);
     sparkles(this.x, this.y - this.h / 2, PU_INFO[type].color);
     floatText(this.x, this.y - this.h - 34, PU_INFO[type].name, PU_INFO[type].color, 32, 1.1);
   }
   popShield(silent) {
-    if (!silent) sfx.pop();
+    if (!silent) sfx.bubblePop();
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; addP({ k: 'sq', x: this.x + Math.cos(a) * 50 * this.scale, y: this.y - this.h / 2 + Math.sin(a) * 50 * this.scale, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, g: 300, life: 0.4, max: 0.4, size: 6, color: '#a8f0ff' }); }
-    if (this.power?.type === 'D') this.power = null;
+    if (this.power?.type === 'S') this.power = null;
   }
   endPower(expired) {
-    if (this.power?.type === 'D') this.popShield();
+    if (this.power?.type === 'S') this.popShield();
     else if (expired) { ring(this.x, this.y - this.h / 2, '#ffffff', 20, 50, 0.3); dust(this.x, this.y - this.h / 2, 4); }
     this.power = null;
   }
@@ -1100,7 +1177,7 @@ function spawnPowerup() {
   const pts = src.filter(([x, y]) => game.powerups.every(p => Math.hypot(p.x - x, p.surface - y) > 150));
   if (!pts.length) return;
   const [x, y] = pick(pts);
-  game.powerups.push({ type: pick(['A', 'B', 'C', 'D']), x, surface: y, y: y - 44, age: 0, id: Math.random() });
+  game.powerups.push({ type: pick(CONFIG.powerups.pool), x, surface: y, y: y - 44, age: 0, id: Math.random() });
   ring(x, y - 44, '#ffffff', 5, 50, 0.4);
 }
 function updatePowerups(dt) {
@@ -1118,17 +1195,18 @@ function updatePowerups(dt) {
     }
   }
 }
+const ZAP_HIT = { stop: 0.04, hs: 0.22, inv: 0.26, word: 'ZAP!', size: 24 };
 function updateProjectiles(dt) {
   const B = CONFIG.powerups.blaster;
   for (let i = game.projectiles.length - 1; i >= 0; i--) {
     const p = game.projectiles[i]; p.t += dt;
-    const step = p.vx * dt; p.x += step; p.dist += Math.abs(step);
-    if (p.t % 0.03 < dt) addP({ k: 'sq', x: p.x, y: p.y + rnd(-4, 4), vx: -p.vx * 0.05, vy: rnd(-30, 30), g: 0, life: 0.25, max: 0.25, size: 5, color: `hsl(${(p.hue + p.t * 600) % 360},90%,65%)` });
-    let dead = p.x < CONFIG.world.wallL || p.x > CONFIG.world.wallR || p.dist > B.range;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.dist += Math.hypot(p.vx, p.vy) * dt;
+    if (p.t % 0.03 < dt) addP({ k: 'sq', x: p.x + (p.vx ? 0 : rnd(-4, 4)), y: p.y + (p.vx ? rnd(-4, 4) : 0), vx: -p.vx * 0.05 + (p.vx ? 0 : rnd(-30, 30)), vy: -p.vy * 0.05 + (p.vx ? rnd(-30, 30) : 0), g: 0, life: 0.25, max: 0.25, size: 5, color: `hsl(${(p.hue + p.t * 600) % 360},90%,65%)` });
+    let dead = p.x < CONFIG.world.wallL || p.x > CONFIG.world.wallR || p.y < CONFIG.world.ceiling - 40 || p.dist > B.range;
     if (!dead && game.state === 'playing') {
       for (const f of game.fighters) {
         if (f === p.owner || !f.alive || f.invuln > 0) continue;
-        if (Math.abs(f.x - p.x) < f.hw + 9 && p.y > f.y - f.h - 9 && p.y < f.y + 9) { f.takeHit(p.owner, B.damage, Math.sign(p.vx) * 240, -140, p.x, p.y, { stop: 0.04, inv: 0.28 }); dead = true; break; }
+        if (Math.abs(f.x - p.x) < f.hw + 9 && p.y > f.y - f.h - 9 && p.y < f.y + 9) { f.takeHit(p.owner, B.damage, Math.sign(p.vx) * 240, p.vy ? -520 : -140, p.x, p.y, ZAP_HIT); dead = true; break; }
       }
     }
     if (dead) { game.projectiles.splice(i, 1); for (let k = 0; k < 6; k++) addP({ k: 'sq', x: p.x, y: p.y, vx: rnd(-160, 160), vy: rnd(-160, 160), g: 200, life: 0.3, max: 0.3, size: 6, color: `hsl(${(p.hue + k * 60) % 360},90%,65%)` }); }
@@ -1152,18 +1230,23 @@ class AI {
   constructor(f) {
     this.f = f; f.ai = this; this.think = rnd(0.2, 0.6); this.target = null; this.retarget = 0; this.goal = { x: f.x, y: f.y };
     this.blockT = 0; this.jumpCd = 0; this.stuckT = 0; this.stuckX = f.x; this.mode = 'fight'; this.pu = null; this.seen = new Map();
-    this.idleT = 0; this.stop = 20; this.holdDown = 0; this.airAtk = 0; this.canDouble = true;
+    this.idleT = 0; this.stop = 20; this.airAtk = 0; this.airDir = null; this.canDouble = true; this.plan = null; this.planWait = 0; this.seekT = 0; this.counterCd = 0;
   }
   get p() { return (this.f.isHuman && game.autopilotParams) || game.aiParams; }
+  // the AI presses the same "buttons" as a player: Space plus an optional arrow
+  press(dir) { const c = this.f.ctrl; c.atkBuf = 0.12; c.atkDir = dir; }
+  sideTo(o) { return o.x < this.f.x ? 'left' : 'right'; }
   update(dt) {
     const f = this.f, c = f.ctrl, p = this.p;
-    c.left = c.right = c.block = false; c.down = this.holdDown > 0; this.holdDown -= dt;
-    if (!f.alive || game.state !== 'playing') { c.down = false; return; }
-    this.think -= dt; this.retarget -= dt; this.blockT -= dt; this.jumpCd -= dt; this.idleT -= dt;
-    if (this.airAtk > 0) { this.airAtk -= dt; if (this.airAtk <= 0 && !f.onGround) c.atkBuf = 0.1; }
+    c.left = c.right = c.block = c.down = c.up = false;
+    if (!f.alive || game.state !== 'playing') return;
+    this.think -= dt; this.retarget -= dt; this.blockT -= dt; this.jumpCd -= dt; this.idleT -= dt; this.seekT -= dt; this.counterCd -= dt;
+    if (this.airAtk > 0) { this.airAtk -= dt; if (this.airAtk <= 0 && !f.onGround) this.press(this.airDir); }
+    if (this.plan) this.runPlan(dt);
+    if (this.counterStomp()) return;
     if (this.think <= 0) { this.decide(); this.think = p.think * rnd(0.6, 1.4); }
     if (this.blockT > 0 && f.onGround) { c.block = c.down = true; return; }
-    if (f.stomping) return;
+    if (this.avoidHeads()) return;
     // Round 10: get off the lava / back onto a platform
     if (game.lava && !f.onGround && f.y > 520 && f.vy > -250) {
       const pl = nearestPlatform(f.x, f.y), tx = clamp(f.x, pl.x1 + 40, pl.x2 - 40);
@@ -1172,6 +1255,8 @@ class AI {
       return;
     }
     if (this.idleT > 0) return;
+    // head-stomp attempt: steer over the target's head while airborne
+    if (this.seekT > 0 && this.target?.alive) { this.goal = { x: this.target.x, y: this.target.y - this.target.h - 60 }; this.stop = 6; }
     const g = this.goal, dx = g.x - f.x, dy = g.y - f.y;
     if (Math.abs(dx) > this.stop) { if (dx < 0) c.left = true; else c.right = true; }
     if (dy < -40) {
@@ -1188,6 +1273,45 @@ class AI {
     }
     this.stuckT += dt;
     if (this.stuckT > 0.6) { if ((c.left || c.right) && f.onGround && Math.abs(f.x - this.stuckX) < 8) c.jumpBuf = 0.1; this.stuckT = 0; this.stuckX = f.x; }
+  }
+  // Early-round opponents don't drop onto heads by accident: only deliberate stomp attempts (seekT) aim for them.
+  avoidHeads() {
+    const f = this.f, c = f.ctrl;
+    if (f.onGround || f.vy <= 0 || this.seekT > 0 || this.p.seek >= 0.1) return false;
+    const u = game.fighters.find(o => o !== f && o.alive && Math.abs(o.x + o.vx * 0.15 - f.x - f.vx * 0.15) < (o.hw + f.hw) * 1.1 && o.y - o.h > f.y - 4 && o.y - o.h - f.y < 80 + f.vy * 0.35);
+    if (!u) return false;
+    if (f.x < u.x) c.left = true; else c.right = true;
+    return true;
+  }
+  // Later rounds: someone dropping onto our head gets an uppercut
+  counterStomp() {
+    const f = this.f, p = this.p;
+    if (!p.counter || this.counterCd > 0 || f.attackCd > 0 || f.hitstun > 0 || f.power?.type === 'B') return false;
+    for (const o of game.fighters) {
+      if (o === f || !o.alive || o.onGround || o.vy < 150) continue;
+      const gap = (f.y - f.h) - o.y, t = gap / Math.max(o.vy, 1);
+      if (gap > 0 && gap < 150 && t < 0.16 && Math.abs(o.x - f.x) < o.hw + f.hw + 10) {
+        this.counterCd = 0.6;
+        if (Math.random() < p.counter) { f.facing = Math.sign(o.x - f.x) || f.facing; this.press('up'); return true; }
+        return false;
+      }
+    }
+    return false;
+  }
+  // scripted combo: punch, punch, uppercut, then jump and kick the falling target
+  runPlan(dt) {
+    const f = this.f, t = this.target;
+    if (!t || !t.alive || f.hitstun > 0 || this.blockT > 0) { this.plan = null; return; }
+    this.planWait -= dt;
+    if (this.planWait > 0 || f.attackCd > 0) return;
+    const step = this.plan.shift();
+    if (!step) { this.plan = null; return; }
+    if (step === 'jump') { if (f.onGround) f.ctrl.jumpBuf = 0.1; this.planWait = 0.14; return; }
+    if (Math.abs(t.x - f.x) > 160 || Math.abs(t.y - f.y) > 220) { this.plan = null; return; }
+    if (step === 'punch') { f.facing = Math.sign(t.x - f.x) || f.facing; this.press(null); }
+    else if (step === 'up') { f.facing = Math.sign(t.x - f.x) || f.facing; this.press('up'); }
+    else if (step === 'kick') this.press(this.sideTo(t));
+    this.planWait = 0.05;
   }
   pickTarget(opps) {
     const f = this.f, p = this.p; let best = null, bs = Infinity;
@@ -1206,6 +1330,21 @@ class AI {
     if (!game.lava || y < GROUND - 2) return { x, y };
     const pl = nearestPlatform(x, GROUND - 100); return { x: clamp(x, pl.x1 + 30, pl.x2 - 30), y: pl.y };
   }
+  // pick which "button" to press against an opponent in range
+  chooseDir(o, inPunch, inKick) {
+    const f = this.f, p = this.p, side = this.sideTo(o), above = o.y < f.y - f.h * 0.45;
+    if (above && Math.random() < 0.35 + p.upper) return 'up';
+    // Round 10 / platforms: kick people off the edge (towards the lava)
+    if (o.standOn && Math.random() < p.kick + 0.2) {
+      const d = side === 'left' ? -1 : 1, edge = d < 0 ? o.x - o.standOn.x1 : o.standOn.x2 - o.x;
+      if (edge < 90 && (game.lava || p.smart)) return side;
+    }
+    if (!inPunch) return side;   // only a kick reaches
+    const r = Math.random();
+    if (r < p.upper * 0.4) return 'up';
+    if (r < p.upper * 0.4 + p.kick) return side;
+    return null;
+  }
   decide() {
     const f = this.f, p = this.p, c = f.ctrl;
     const opps = game.fighters.filter(o => o !== f && o.alive);
@@ -1213,28 +1352,30 @@ class AI {
     if (!this.target || !this.target.alive || this.retarget <= 0) this.pickTarget(opps);
     const t = this.target;
     this.canDouble = Math.random() < p.nav;
+    const pw = f.power?.type;
 
-    // --- block incoming attacks
+    // --- block incoming attacks (head stomps can't be blocked, so only swings and shots)
     let threat = false;
     for (const o of opps) {
-      const dist = Math.abs(o.x - f.x), dy = Math.abs(o.y - f.y);
-      if ((o.attackT > 0 || o.stomping) && o.attackKind !== 'shoot' && dist < 100 * o.scale + 40 && dy < 90 * o.scale && (o.move?.both || o.stomping || Math.sign(f.x - o.x) === o.facing)) threat = true;
+      const dist = Math.abs(o.x - f.x), dy = Math.abs(o.y - f.y), reach = (o.move?.range || 50) * o.scale + o.hw + 30;
+      if (o.attackT > 0 && o.attackKind !== 'shoot' && dist < reach && dy < 90 * o.scale && (o.attackDir === 'up' || Math.sign(f.x - o.x) === o.facing)) threat = true;
     }
-    for (const pr of game.projectiles) if (pr.owner !== f && Math.sign(f.x - pr.x) === Math.sign(pr.vx) && Math.abs(f.x - pr.x) < 260 && Math.abs(pr.y - (f.y - f.h / 2)) < f.h) threat = true;
-    if (threat && f.onGround && Math.random() < p.block * (f.health < 40 ? 1.4 : 1) && f.hitstun <= 0) { this.blockT = rnd(0.3, 0.5); return; }
+    for (const pr of game.projectiles) if (pr.owner !== f && pr.vx && Math.sign(f.x - pr.x) === Math.sign(pr.vx) && Math.abs(f.x - pr.x) < 260 && Math.abs(pr.y - (f.y - f.h / 2)) < f.h) threat = true;
+    if (threat && f.onGround && Math.random() < p.block * (f.health < 40 ? 1.4 : 1) && f.hitstun <= 0) { this.blockT = rnd(0.3, 0.5); this.plan = null; return; }
+    if (this.plan) return;
 
     // --- choose a goal
     if (this.pu && !game.powerups.includes(this.pu)) this.pu = null;
-    if (!this.pu) for (const pw of game.powerups) {
-      if (!this.seen.has(pw.id)) this.seen.set(pw.id, Math.random() < p.pu);
-      if (this.seen.get(pw.id) && (!this.pu || Math.hypot(pw.x - f.x, pw.y - f.y) < Math.hypot(this.pu.x - f.x, this.pu.y - f.y))) this.pu = pw;
+    if (!this.pu) for (const pw2 of game.powerups) {
+      if (!this.seen.has(pw2.id)) this.seen.set(pw2.id, Math.random() < p.pu);
+      if (this.seen.get(pw2.id) && (!this.pu || Math.hypot(pw2.x - f.x, pw2.y - f.y) < Math.hypot(this.pu.x - f.x, this.pu.y - f.y))) this.pu = pw2;
     }
-    const blaster = f.power?.type === 'B';
+    const blaster = pw === 'B';
     const puFar = this.pu && Math.hypot(this.pu.x - f.x, this.pu.y - f.y) > 700;
     if (this.pu && !(f.power && !p.smartPU && puFar)) {
-      this.mode = 'powerup'; this.goal = { x: this.pu.x, y: this.pu.surface }; this.stop = 8;
+      this.mode = 'powerup'; this.goal = { x: this.pu.x, y: this.pu.surface }; this.stop = 8; this.seekT = 0;
     } else if (f.health < p.retreat && !f.power && Math.random() < 0.5) {
-      this.mode = 'retreat';
+      this.mode = 'retreat'; this.seekT = 0;
       let best = null, bd = -1;
       for (const [x, y] of (game.lava ? CONFIG.arena.lavaSpawnPoints : CONFIG.arena.spawnPoints)) { const dd = Math.hypot(x - t.x, (y - t.y) * 1.3); if (dd > bd) { bd = dd; best = { x, y }; } }
       this.goal = best; this.stop = 20;
@@ -1245,34 +1386,49 @@ class AI {
       if (blaster) this.goal = this.safeGoal(clamp(t.x + side * 300, 90, W - 90), t.y);
       else this.goal = this.safeGoal(t.x + side * (t.hw + f.hw * 0.6 + spacing), t.y);
       this.stop = blaster ? 60 : 14;
+      // go for an unblockable head stomp, especially on someone hiding behind a block
+      const near = Math.abs(t.x - f.x) < 220 && Math.abs(t.y - f.y) < 60;
+      if (!blaster && f.onGround && near && this.seekT <= 0 && Math.random() < p.seek * (t.blocking ? 3 : 1) && (!game.lava || f.standOn)) { this.seekT = 0.9; c.jumpBuf = 0.1; this.jumpCd = 0.3; return; }
     }
     if (Math.random() < p.idle) this.idleT = rnd(0.3, 0.8);
     if (f.onGround && Math.random() < p.jumpy && !game.lava) c.jumpBuf = 0.1;
 
-    // --- attacks
+    // --- attacks (same moves, cooldowns and damage as the player)
     if (f.attackCd > 0) return;
     if (blaster) {
       const sy = f.y - f.h * 0.32;
       const o = opps.filter(o => sy > o.y - o.h - 6 && sy < o.y + 6 && Math.abs(o.x - f.x) < 850).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0];
-      if (o && Math.random() < p.attack + 0.1) { f.facing = Math.sign(o.x - f.x) || f.facing; c.atkBuf = 0.12; }
+      if (o && Math.random() < p.attack + 0.1) { this.press(this.sideTo(o)); return; }
+      const up = opps.find(o => Math.abs(o.x - f.x) < 40 && o.y < f.y - f.h && f.y - o.y < 600);
+      if (up && Math.random() < p.attack) this.press('up');
       return;
     }
-    if (!f.onGround) {
-      const below = opps.find(o => Math.abs(o.x - f.x) < 70 + o.hw && o.y - f.y > 50 && o.y - f.y < 400);
-      if (below && Math.random() < p.air) { this.holdDown = 0.2; c.atkBuf = 0.12; return; }
+    if (this.seekT > 0) return;   // busy trying to land on a head
+    if (!f.onGround) {   // aerial attacks
+      const near = opps.find(o => Math.abs(o.x - f.x) < 110 * f.scale + o.hw && Math.abs((o.y - o.h / 2) - (f.y - f.h / 2)) < 70);
+      if (near && Math.random() < p.air + 0.1) { this.press(Math.random() < 0.7 ? this.sideTo(near) : null); return; }
+      const over = opps.find(o => Math.abs(o.x - f.x) < 60 && o.y < f.y - f.h && f.y - o.y < 140);
+      if (over && Math.random() < p.air + p.upper) { this.press('up'); return; }
     }
-    const reach = (f.move?.range || 44) * f.scale + f.hw + 10;
-    const o = opps.find(o => Math.abs(o.x - f.x) < reach + o.hw * 0.8 && o.y > f.y - f.h - 10 && o.y - o.h < f.y + 10);
+    const sword = pw === 'C', M = CONFIG.moves;
+    const reachOf = m => m.range * f.scale + f.hw + 6;
+    const pR = sword ? reachOf(M.sword) : reachOf(M.punch), kR = sword ? pR : reachOf(M.kick);
+    const o = opps.find(o => Math.abs(o.x - f.x) < kR + o.hw * 0.8 && o.y > f.y - f.h - 70 && o.y - o.h < f.y + 10);
     if (o) {
-      if (p.smart && o.blocking && Math.random() < 0.6) { if (f.onGround && Math.random() < 0.4) { c.jumpBuf = 0.1; this.airAtk = 0.22; } return; }   // don't punch a wall: jump over it
+      const dist = Math.abs(o.x - f.x) - o.hw * 0.8, inPunch = dist < pR;
+      if (p.smart && o.blocking && Math.random() < 0.6) { if (f.onGround) { this.seekT = 0.9; c.jumpBuf = 0.1; } return; }   // don't punch a wall: jump on it
       const punish = p.smart && o.attackCd > 0.15 && o.attackT <= 0;
-      if (Math.random() < p.attack + (punish ? 0.15 : 0)) { if (f.attackT <= 0) f.facing = Math.sign(o.x - f.x) || f.facing; c.atkBuf = 0.12; }
+      if (Math.random() < p.attack + (punish ? 0.15 : 0)) {
+        if (f.onGround && inPunch && !sword && Math.random() < p.combo) { this.plan = ['punch', 'punch', 'up', 'jump', 'kick']; this.planWait = 0; this.runPlan(0); return; }
+        const d = this.chooseDir(o, inPunch, true);
+        if (!d && f.attackT <= 0) f.facing = Math.sign(o.x - f.x) || f.facing;
+        this.press(d);
+      }
       return;
     }
-    // flying kick from mid range, or a jumping spin kick at someone above
+    // jump at someone above, then uppercut or kick on the way
     const dxT = t.x - f.x, dyT = t.y - f.y;
-    if (f.onGround && Math.abs(dyT) < 30 && Math.abs(dxT) > reach && Math.abs(dxT) < 230 && Math.sign(f.vx) === Math.sign(dxT) && Math.abs(f.vx) > CONFIG.fighter.walkSpeed * 0.75 && Math.random() < p.kick) { c.atkBuf = 0.12; return; }
-    if (f.onGround && dyT < -40 && dyT > -170 && Math.abs(dxT) < 120 && Math.random() < p.air) { c.jumpBuf = 0.1; this.airAtk = 0.25; }
+    if (f.onGround && dyT < -40 && dyT > -170 && Math.abs(dxT) < 120 && Math.random() < p.air) { c.jumpBuf = 0.1; this.airAtk = 0.22; this.airDir = Math.random() < p.upper + 0.3 ? 'up' : this.sideTo(t); }
   }
 }
 
@@ -1287,7 +1443,13 @@ function spark(x, y) { for (let i = 0; i < 6; i++) addP({ k: 'sq', x, y, vx: rnd
 function dust(x, y, n) { for (let i = 0; i < n; i++) addP({ k: 'puff', x: x + rnd(-14, 14), y: y - 4, vx: rnd(-110, 110), vy: rnd(-60, -10), g: 0, life: 0.4, max: 0.4, size: rnd(7, 11), color: game.lava ? 'rgba(90,70,70,.8)' : 'rgba(255,255,255,.85)' }); }
 function ring(x, y, color, r0, r1, life) { addP({ k: 'ring', x, y, r0, r1, life, max: life, color, vx: 0, vy: 0, g: 0 }); }
 function floatText(x, y, text, color, size, life = 0.8) { addP({ k: 'text', x, y, vx: 0, vy: -90, g: 0, life, max: life, text, color, size }); }
-function burst(x, y, text, size = 40) { addP({ k: 'burst', x, y, vx: 0, vy: -30, g: 0, life: 0.6, max: 0.6, text, size, rot: rnd(-0.2, 0.2) }); }
+const BURST_COL = { 'CLANG!': ['#d8f2ff', '#1f56b0'], 'SWISH!': ['#fff3b0', '#b8860b'], 'ZAP!': ['#e6d0ff', '#7b2fd6'], 'BOOM!': ['#ff9a2e', '#ffffff'], 'K.O.!': ['#ffe14d', '#e8453c'] };
+function burst(x, y, text, size = 40) {
+  const life = size < 34 ? 0.45 : 0.6, r = 58 * size / 40;
+  addP({ k: 'burst', x: clamp(x, r + 10, W - r - 10), y: Math.max(y, r * 0.8 + 6), vx: 0, vy: -30, g: 0, life, max: life, text, size, rot: rnd(-0.2, 0.2) });
+}
+// motion trail arc for kicks, uppercuts and sword slashes (f = facing, kind = 'kick' | 'up' | 'side')
+function swoosh(x, y, r, f, kind, color = '#ffffff') { addP({ k: 'arc', x, y, r, f, kind, color, vx: 0, vy: 0, g: 0, life: 0.2, max: 0.2 }); }
 function confetti() { for (let i = 0; i < 90; i++) addP({ k: 'conf', x: rnd(100, W - 100), y: rnd(-200, -10), vx: rnd(-60, 60), vy: rnd(100, 260), g: 120, life: 4, max: 4, size: rnd(6, 11), rot: rnd(0, 6), vr: rnd(-8, 8), color: pick(['#e8453c', '#f7c12b', '#3a86f0', '#3cb95a', '#ffffff', '#a855f7']) }); }
 function firework(x, y, color) { sfx.firework(); for (let i = 0; i < 30; i++) { const a = i / 30 * Math.PI * 2, s = rnd(180, 320); addP({ k: 'sq', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 220, life: 1.1, max: 1.1, size: 6, color: i % 3 ? color : '#ffffff' }); } }
 function stepParticles(ps, dt) {
@@ -1315,10 +1477,17 @@ function drawParticles(ctx, ps) {
         ctx.lineWidth = 7; ctx.strokeStyle = OUT; ctx.lineJoin = 'round'; ctx.strokeText(p.text, p.x, p.y); ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y); break;
       }
       case 'burst': {
-        const s = (1 + Math.max(0, (a - 0.75) * 3)) * (p.size / 40);
+        const s = (1 + Math.max(0, (a - 0.75) * 1.2)) * (p.size / 40), [bg, fg] = BURST_COL[p.text] || ['#ffe14d', '#e8453c'];
         ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(s, s);
-        starPath(ctx, 58, 10, 0.68); ctx.fillStyle = '#ffe14d'; ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 5; ctx.stroke();
-        ctx.font = `900 30px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 7; ctx.strokeText(p.text, 0, 2); ctx.fillStyle = '#e8453c'; ctx.fillText(p.text, 0, 2); break;
+        starPath(ctx, 58, 10, 0.68); ctx.fillStyle = bg; ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 5; ctx.stroke();
+        ctx.font = `900 ${p.text.length > 5 ? 24 : 30}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 7; ctx.strokeText(p.text, 0, 2); ctx.fillStyle = fg; ctx.fillText(p.text, 0, 2); break;
+      }
+      case 'arc': {
+        const [a0, a1] = p.kind === 'up' ? [1.0, -2.1] : p.kind === 'side' ? [-1.9, 0.9] : [-0.8, 0.8], prog = 1 - a;
+        ctx.translate(p.x, p.y); ctx.scale(p.f, 1); ctx.strokeStyle = p.color; ctx.lineCap = 'round';
+        const end = a0 + (a1 - a0) * Math.min(1, prog * 2.2), start = a0 + (a1 - a0) * Math.max(0, prog * 2.2 - 0.9);
+        ctx.lineWidth = 12 * a + 3; ctx.beginPath(); ctx.arc(0, 0, p.r, Math.min(start, end), Math.max(start, end)); ctx.stroke();
+        ctx.globalAlpha *= 0.5; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, p.r * 0.75, Math.min(start, end), Math.max(start, end)); ctx.stroke(); break;
       }
     }
     ctx.restore();
@@ -1525,7 +1694,7 @@ function drawFighter(c, f) {
     c.beginPath(); c.ellipse(f.x, f.y - f.h * 0.5, 52 * f.scale, 46 * f.scale, 0, 0, 7); c.fill(); c.restore();
   }
   drawMush(c, f.x, f.y, f.scale, f.colorKey, poseFor(f));
-  if (f.alive && f.power?.type === 'D') {
+  if (f.alive && f.power?.type === 'S') {
     const pw = f.power, str = pw.shield / CONFIG.powerups.shield.absorb, r = 50 * f.scale + Math.sin(game.time * 8) * 2 + pw.wobble * 6;
     pw.wobble = Math.max(0, pw.wobble - 0.05);
     const warn = pw.time < CONFIG.powerups.shield.warnTime, blink = warn && ((pw.time * 8) | 0) % 2;
@@ -1556,25 +1725,38 @@ function poseFor(f) {
     }
     case 'jump': p.armF = [19, -34]; p.armB = [-19, -34]; p.legF = [6, -8]; p.legB = [-6, -8]; p.mouth = 'open'; break;
     case 'fall': p.armF = [21, -31 + Math.sin(t * 20) * 3]; p.armB = [-21, -31 - Math.sin(t * 20) * 3]; p.legF = [6, -1]; p.legB = [-8, -2]; p.mouth = 'o'; break;
-    case 'jab': { const ext = k < 0.4 ? k / 0.4 : 1 - (k - 0.4) / 0.6; p.armF = [17 + ext * 25, -21]; p.armB = [-14, -18]; p.rot = 0.16 * ext; p.mouth = 'open'; p.brows = true; p.punch = ext; break; }
-    case 'cross': { const ext = k < 0.4 ? k / 0.4 : 1 - (k - 0.4) / 0.6; p.armB = [-12 + ext * 52, -23]; p.armF = [12, -16]; p.rot = 0.22 * ext; p.mouth = 'open'; p.brows = true; p.punchB = ext; break; }
-    case 'haymaker': {
-      const wind = k < 0.33, ext = wind ? 0 : Math.min(1, (k - 0.33) / 0.2) * (k > 0.75 ? 1 - (k - 0.75) / 0.25 : 1);
-      p.armF = wind ? [-20, -34] : [18 + ext * 30, -26 + ext * 4]; p.armB = [-16, -20];
-      p.rot = wind ? -0.25 : 0.32 * ext; p.mouth = 'yell'; p.brows = true; p.punch = wind ? 0.3 : ext * 1.4; break;
+    case 'punch': {   // fast straight punch, alternating hands
+      const ext = k < 0.35 ? k / 0.35 : 1 - (k - 0.35) / 0.65;
+      if (f.punchAlt) { p.armB = [-12 + ext * 50, -23]; p.armF = [12, -16]; p.punchB = ext; p.rot = 0.2 * ext; }
+      else { p.armF = [17 + ext * 27, -21]; p.armB = [-14, -18]; p.punch = ext; p.rot = 0.14 * ext; }
+      p.mouth = 'open'; p.brows = true; break;
     }
-    case 'kick': { p.kickLeg = true; p.legF = [36, -18]; p.legB = [-8, -4]; p.rot = -0.3; p.armF = [-10, -30]; p.armB = [-22, -26]; p.mouth = 'yell'; p.brows = true; break; }
-    case 'spin': p.spin = k * Math.PI * 2; p.armF = [21, -22]; p.armB = [-21, -22]; p.kickLeg = true; p.legF = [24, -6]; p.legB = [-12, -4]; p.mouth = 'open'; p.brows = true; p.whirl = 1 - k; break;
-    case 'stomp': if (f.stompT < 0.12) { p.armF = [20, -38]; p.armB = [-20, -38]; p.sy *= 0.9; } else { p.armF = [16, -40]; p.armB = [-16, -40]; p.legF = [6, 2]; p.legB = [-6, 2]; p.sy *= 1.15; p.sx *= 0.9; p.lines = 1; } p.mouth = 'yell'; p.brows = true; break;
-    case 'land': p.armF = [22, -12]; p.armB = [-22, -12]; p.mouth = 'grin'; p.brows = true; break;
-    case 'shoot': p.armF = [22, -22]; p.mouth = 'open'; p.brows = true; p.recoil = f.attackT / 0.14; break;
-    case 'block': p.sy *= 0.88; p.armF = [13, -21]; p.armB = [9, -26]; p.capTilt = 0.18; p.eyes = 'squint'; p.mouth = 'flat'; p.guard = true; break;
+    case 'kick': {    // chamber, snap out, recover; mirrored automatically by facing
+      const ext = k < 0.25 ? k / 0.25 : k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+      p.kickLeg = true; p.legF = [8 + ext * 30, -6 - ext * (f.onGround ? 14 : 4)]; p.legB = [-8, f.onGround ? -4 : -10];
+      p.rot = -0.32 * ext; p.armF = [-6, -30]; p.armB = [-22, -26]; p.mouth = 'yell'; p.brows = true; break;
+    }
+    case 'uppercut': {   // low wind-up, rising fist
+      const ext = k < 0.3 ? k / 0.3 : 1 - Math.max(0, k - 0.7) / 0.3;
+      p.armF = [16 + ext * 4, -10 - ext * 46]; p.armB = [-16, -20]; p.punch = ext * 1.2;
+      p.rot = 0.18 - ext * 0.38; p.sy *= 1 + ext * 0.1; p.legF = [8, -3 - ext * 6]; p.mouth = 'yell'; p.brows = true; p.upLines = ext > 0.6 ? 1 : 0; break;
+    }
+    case 'sword': {
+      const sw = Math.min(1, k / 0.6);
+      if (f.attackDir === 'up') { p.armF = [16, -18 - sw * 26]; p.sword = 0.6 - sw * 2.4; p.rot = 0.1 - sw * 0.25; }
+      else { p.armF = [14 + sw * 10, -36 + sw * 22]; p.sword = -1.6 + sw * 2.1; p.rot = -0.1 + sw * 0.3; }
+      p.armB = [-16, -20]; p.mouth = 'yell'; p.brows = true; break;
+    }
+    case 'bounce': p.armF = [20, -40]; p.armB = [-20, -40]; p.legF = [8, -10]; p.legB = [-8, -10]; p.eyes = 'happy'; p.mouth = 'grin'; break;
+    case 'shoot': if (f.attackDir === 'up') { p.armF = [8, -44]; p.blasterAng = -Math.PI / 2; } else p.armF = [22, -22]; p.mouth = 'open'; p.brows = true; p.recoil = f.attackT / 0.14; break;
+    case 'block': p.sy *= 0.88; p.armF = [13, -21]; p.armB = [9, -26]; p.capTilt = 0.18; p.eyes = 'squint'; p.mouth = 'flat'; p.guard = true; if (!f.onGround) { p.legF = [6, -8]; p.legB = [-6, -8]; } break;
     case 'hurt': p.rot = -0.3; p.eyes = 'hurt'; p.mouth = 'frown'; p.armF = [18, -32]; p.armB = [-18, -32]; p.flash = ((f.hitstun * 20) | 0) % 2 ? 0.7 : 0; break;
     case 'ko': p.spin = f.elimT * 16; p.eyes = 'dizzy'; p.mouth = 'o'; p.alpha = clamp(1 - (f.elimT - 0.8) / 0.3, 0, 1); break;
     case 'victory': { const h = Math.abs(Math.sin(t * 6)); p.bob = -h * 22; p.armF = [18, -40 - h * 4]; p.armB = [-18, -40 - h * 4]; p.eyes = 'happy'; p.mouth = 'grin'; break; }
   }
   if (f.collectT > 0 && st !== 'hurt' && st !== 'ko') { p.eyes = 'happy'; p.mouth = 'grin'; p.armF = [19, -37]; p.armB = [-19, -37]; }
   if (f.power?.type === 'B' && f.alive) p.blaster = true;
+  if (f.power?.type === 'C' && f.alive && p.sword === null) p.sword = st === 'block' ? -1.3 : -0.9;
   if (f.power?.type === 'A' && f.alive) p.brows = true;
   if (f.burnT > 0 && f.alive) p.flash = Math.max(p.flash, ((f.burnT * 16) | 0) % 2 ? 0.4 : 0);
   if (f.alive && f.invuln > 0 && f.hitstun <= 0) p.alpha = ((f.invuln * 14) | 0) % 2 ? 0.55 : 1;
