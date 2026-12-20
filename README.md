@@ -1,0 +1,46 @@
+# MushMash: Battle Royale 🍄
+
+A four-mushroom arcade platform fighter that runs in the browser. It's a single self-contained HTML file with no installs, accounts or downloads, and it works on desktop and mobile.
+
+**▶ Play:** see the GitHub Pages link in this repository's "About" box (top right of the repo page).
+
+## How to play
+
+| Input | Action |
+|---|---|
+| ← → | Move (hold to run) |
+| ↑ | Jump (press again in the air to double jump) |
+| ↓ | Block (always beats attacking) |
+| Space | Quick punch |
+| ← / → + Space | Kick that way |
+| ↑ + Space | Uppercut |
+| Hold Space, release | Charged attack (10, or 15 at full charge) |
+| ↓ ↓ in the air | Dive bomb |
+| Land on a head | Head stomp (20, unblockable) |
+| Esc / Enter | Pause / confirm |
+
+Touch controls appear automatically on phones and tablets.
+
+- **Arcade:** 10 rounds of tougher opponents, Boredom Storms and Bombs, and a lava-filled finale at the Red Castle. Your high score is saved in the browser.
+- **Quick Battle:** a single 3-minute free-for-all.
+- **Power-ups:** A Giant · B Blaster · C Sword · D Speed & Super Jump.
+
+## Project layout
+
+```
+index.html              the latest version of the game (everything is in this one file)
+versions/vN/index.html  every earlier version, kept unchanged and playable
+VERSIONS.md             changelog, design decisions and test notes for each version
+```
+
+All balance values (damage, timings, AI per round, hazards, scoring) are in the `CONFIG` block near the top of `index.html`.
+
+## Run locally
+
+Open `index.html` in a browser. For the in-game **Versions** links, serve the folder instead:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
