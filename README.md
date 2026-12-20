@@ -2,7 +2,7 @@
 
 A four-mushroom arcade platform fighter that runs in the browser. It's a single self-contained HTML file with no installs, accounts or downloads, and it works on desktop and mobile.
 
-**▶ Play:** see the GitHub Pages link in this repository's "About" box (top right of the repo page).
+**▶ Play now: https://revisionprocess.github.io/mushmash-battle-royale/**
 
 ## How to play
 
