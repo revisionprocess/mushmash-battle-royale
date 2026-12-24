@@ -19,7 +19,7 @@ A four-mushroom arcade platform fighter that runs in the browser. It's a single 
 | Land on a head | Head stomp (20, unblockable) |
 | Esc / Enter | Pause / confirm |
 
-On phones and tablets, touch controls appear automatically: a d-pad (left/right move, down blocks), **A** to attack (hold to charge) and **B** to jump. Hold B while pressing A for an uppercut. Pause is the small pill at the bottom. Hold the phone upright for a Game Boy-style layout, with the game on top and the controls below. Playing alone on a computer, WASD and game controllers work too.
+On phones and tablets, touch controls appear automatically: ◀ ▶ arrows to move, **JUMP**, **A** to attack (hold to charge) and **B** for down (block; B+A drops through a platform; B B in the air dives). Hold JUMP while pressing A for an uppercut. Pause is the small pill at the bottom. Sideways, the controls sit beside the game, so the whole arena is always visible. Upright, the game sits on top and the controls below. Playing alone on a computer, WASD and game controllers work too.
 
 - **Arcade:** 10 rounds of tougher opponents, Boredom Storms and Bombs, and a lava-filled finale at the Red Castle. Your high score is saved in the browser.
 - **Quick Battle:** a single 3-minute free-for-all.

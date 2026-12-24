@@ -125,46 +125,39 @@ tr.win td{background:#fff3b8}
 #touch{position:fixed;inset:0;z-index:5;pointer-events:none;display:none}
 #touch.show{display:block}
 .tz{position:absolute;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}
-/* cross d-pad (landscape: bottom left) */
-#tDpad{left:calc(18px + var(--sal));bottom:calc(16px + var(--sab));width:168px;height:168px;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.35))}
-#tDpad .arm,#tDpad .hub{position:absolute;background:#33313a;border:3px solid #15141a}
-#tDpad .d{left:33%;bottom:0;width:34%;height:38%;border-radius:0 0 8px 8px;border-top:0}
-#tDpad .l{top:33%;left:0;width:38%;height:34%;border-radius:8px 0 0 8px;border-right:0}
-#tDpad .r{top:33%;right:0;width:38%;height:34%;border-radius:0 8px 8px 0;border-left:0}
-#tDpad .hub{left:31%;top:31%;width:38%;height:38%;border:3px solid #15141a;border-left:0;border-right:0;border-bottom:0;border-radius:6px 6px 0 0;background:#33313a}
-#tDpad .arm::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border:9px solid transparent;opacity:.55}
-#tDpad .d::after{border-top-color:#bdb8c8;border-bottom-width:0;bottom:-6px}
-#tDpad .l::after{border-right-color:#bdb8c8;border-left-width:0;left:-6px}
-#tDpad .r::after{border-left-color:#bdb8c8;border-right-width:0;right:-6px}
-#tDpad .arm.on{background:#5a5766}
-/* A (attack) and B (pause) */
+/* left / right arrows (one zone, so a thumb can slide from one to the other) */
+/* Landscape: the controls live in two side columns --tgut wide (set by resize()), and the game is shrunk to fit between them */
+#tMove{left:calc(12px + var(--sal));bottom:calc(40px + var(--sab));width:calc(var(--tgut,200px) - 24px);height:calc((var(--tgut,200px) - 24px) * .46);display:flex;justify-content:space-between}
+#tMove .arw{position:relative;width:47%;height:100%;border-radius:14px;background:#33313a;border:3px solid #15141a;box-shadow:3px 4px 0 rgba(0,0,0,.35)}
+#tMove .arw::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border:20px solid transparent;opacity:.8}
+#tMove .l::after{border-right:28px solid #d9d4e4;border-left-width:0}
+#tMove .r::after{border-left:28px solid #d9d4e4;border-right-width:0}
+#tMove .arw.on{background:#5a5766;transform:translateY(2px)}
+/* B (down) and A (attack) side by side, wide JUMP under them */
 .gbb{border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid #4a0d25;
   background:radial-gradient(circle at 35% 30%,#d8467a,#a3184a 70%);box-shadow:3px 4px 0 rgba(0,0,0,.35);color:#fff}
-.gbb b{font-size:40px;line-height:1;font-family:var(--font);text-shadow:2px 2px 0 rgba(0,0,0,.3)}
-.gbb small{position:absolute;bottom:-22px;font-size:12px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:1px 1px 0 #000}
+.gbb b{font-size:36px;line-height:1;font-family:var(--font);text-shadow:2px 2px 0 rgba(0,0,0,.3)}
+.gbb small{position:absolute;bottom:-20px;font-size:11px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:1px 1px 0 #000}
 .gbb.on{filter:brightness(1.25);transform:translateY(2px)}
-/* A (attack) upper right, B (jump) lower left of it, same size, Game Boy style */
-#tAtk{right:calc(18px + var(--sar));bottom:calc(78px + var(--sab));width:112px;height:112px}
-#tJump{right:calc(142px + var(--sar));bottom:calc(26px + var(--sab));width:112px;height:112px}
+.gbb.wide{border-radius:16px;background:linear-gradient(#5b5870,#3f3c50);border-color:#1f1d2a}
+.gbb.wide b{font-size:26px;letter-spacing:3px}
+#tDown,#tAtk{width:calc((var(--tgut,200px) - 40px) / 2);height:calc((var(--tgut,200px) - 40px) / 2);bottom:calc(40px + (var(--tgut,200px) - 24px) * .3 + 28px + var(--sab))}
+#tAtk{right:calc(12px + var(--sar))} #tDown{right:calc(28px + (var(--tgut,200px) - 40px) / 2 + var(--sar))}
+#tJump{right:calc(12px + var(--sar));bottom:calc(40px + var(--sab));width:calc(var(--tgut,200px) - 24px);height:calc((var(--tgut,200px) - 24px) * .3)}
+#tMove .arw::after{transform:scale(.8)}
 /* pause: small pill at the bottom centre, far from both thumbs */
 #tPause{left:50%;bottom:calc(8px + var(--sab));transform:translateX(-50%);width:84px;height:28px;border-radius:14px;
   background:#8c8698;border:3px solid #4e4a58;color:#fff;font-size:11px;font-weight:900;letter-spacing:2px;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.3);opacity:.85}
 #tPause.on{filter:brightness(1.2)}
-.gbbrand,.grill{display:none}
-@media (max-height:420px){
-  #tDpad{width:146px;height:146px} #tAtk{width:96px;height:96px;bottom:calc(64px + var(--sab))} #tJump{width:96px;height:96px;right:calc(124px + var(--sar));bottom:calc(20px + var(--sab))}
-}
-/* ---------- portrait phones: Game Boy layout (body.gb is set by resize()) ---------- */
+/* ---------- portrait phones: Game Boy-style layout (body.gb is set by resize()) ---------- */
 body.gb{background:#cfcabd}
 body.gb #touch{display:block;top:var(--gbTop,56%);background:linear-gradient(#d9d4c7,#c4beb0);border-top:4px solid #a8a293;z-index:5}
-body.gb .gbbrand{display:block;position:absolute;left:0;right:0;top:8px;text-align:center;color:#3b3a7a;font-style:italic;pointer-events:none}
-body.gb .gbbrand b{font-size:20px;letter-spacing:1px} body.gb .gbbrand span{display:block;font-size:10px;font-weight:900;letter-spacing:3px;color:#7a2b4a}
-body.gb #tDpad{left:5vw;top:calc(48% - 4px);bottom:auto;width:min(36vw,168px);height:min(36vw,168px);transform:translateY(-50%)}
-body.gb #tAtk{right:5vw;top:calc(48% - min(24vw,112px));bottom:auto;width:min(24vw,112px);height:min(24vw,112px)}
-body.gb #tJump{right:calc(5vw + min(24vw,112px) + 2vw);top:calc(48% - min(24vw,112px) * .35);bottom:auto;width:min(24vw,112px);height:min(24vw,112px)}
-body.gb #tPause{bottom:calc(18px + var(--sab))}
-body.gb .grill{display:flex;gap:7px;position:absolute;right:8vw;bottom:calc(14px + var(--sab));transform:rotate(-28deg);pointer-events:none}
-body.gb .grill i{display:block;width:6px;height:44px;border-radius:3px;background:#a59f90;box-shadow:inset 1px 1px 0 #8d8778}
+body.gb #tMove{left:5vw;top:13%;bottom:auto;width:44vw;height:min(20vw,92px)}
+body.gb #tMove .arw::after{transform:none}
+body.gb #tDown,body.gb #tAtk{top:13%;bottom:auto;width:min(20vw,92px);height:min(20vw,92px)}
+body.gb #tAtk{right:5vw} body.gb #tDown{right:calc(5vw + min(20vw,92px) + 4vw)}
+body.gb #tJump{right:5vw;top:calc(13% + min(20vw,92px) + 32px);bottom:auto;width:calc(min(20vw,92px) * 2 + 4vw);height:min(15vw,66px)}
+body.gb #tPause{bottom:calc(16px + var(--sab))}
 body.gb #spect{bottom:auto;top:calc(var(--gbTop,56%) - 62px)}
 body.gb .screen{z-index:10}
 /* menus sized by width in portrait (most landscape sizes are based on the screen height) */
@@ -269,7 +262,7 @@ body.gb .tile span{font-size:2.4vw;letter-spacing:0;overflow-wrap:anywhere}
       <li>Land on someone's head for a <b>HEAD STOMP</b> &mdash; 20 damage and it can't be blocked! An uppercut stops it.</li>
       <li><span class="pu">A</span>Giant <span class="pu">B</span>Blaster <span class="pu">C</span>Sword <span class="pu">D</span>Super Jump &mdash; grab the boxes! Arrows aim them too.</li>
       <li>Knock out all three mushrooms to clear a round. Survive 10 rounds to reach the Red Castle.</li>
-      <li><b>Phone / tablet:</b> the d-pad moves (down blocks), <b>A</b> attacks (hold to charge), <b>B</b> jumps. Hold B while pressing A for an uppercut. PAUSE is the small button at the bottom. Hold your phone upright for the Game Boy layout.</li>
+      <li><b>Phone / tablet:</b> &#9664; &#9654; move, <b>JUMP</b> jumps, <b>A</b> attacks (hold to charge), <b>B</b> is down (block; B+A drops through a platform; B B in the air dives). Hold JUMP while pressing A for an uppercut. PAUSE is the small button at the bottom.</li>
       <li><b>Versus:</b> up to 4 players on one screen. P1 <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span>+<span class="k">Space</span>, P2 arrows+<span class="k">/</span>, or plug in game controllers. On your own, WASD and controllers work too.</li>
     </ul>
     <button id="howClose" class="big">GOT IT!</button>
@@ -357,14 +350,11 @@ body.gb .tile span{font-size:2.4vw;letter-spacing:0;overflow-wrap:anywhere}
 
 <!-- ===================== TOUCH CONTROLS ===================== -->
 <div id="touch">
-  <div class="gbbrand"><b>MushMash</b><span>BATTLE ROYALE</span></div>
-  <div id="tDpad" class="tz" aria-label="D-pad: left and right move, down blocks">
-    <i class="arm l"></i><i class="arm r"></i><i class="arm d"></i><i class="hub"></i>
-  </div>
+  <div id="tMove" class="tz" aria-label="Move left / right (slide between the arrows)"><i class="arw l"></i><i class="arw r"></i></div>
+  <div id="tDown" class="tz gbb" data-b="down" aria-label="B: down (block, drop through with A, double-tap in the air to dive)"><b>B</b><small>DOWN</small></div>
   <div id="tAtk" class="tz gbb" data-b="atk" aria-label="A: attack (hold to charge)"><b>A</b><small>ATTACK</small></div>
-  <div id="tJump" class="tz gbb" data-b="jump" aria-label="B: jump (hold it while pressing A for an uppercut)"><b>B</b><small>JUMP</small></div>
+  <div id="tJump" class="tz gbb wide" data-b="jump" aria-label="Jump (hold it while pressing A for an uppercut)"><b>JUMP</b></div>
   <div id="tPause" class="tz" data-b="pause" aria-label="Pause">PAUSE</div>
-  <div class="grill"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div id="rotate"><div><div class="ph"></div>Turn your device sideways to play!</div></div>
 
@@ -374,7 +364,7 @@ body.gb .tile span{font-size:2.4vw;letter-spacing:0;overflow-wrap:anywhere}
 /* =====================================================================
    0. VERSION HISTORY (shown in the Versions menu)
    ===================================================================== */
-const VERSION = 'V7';
+const VERSION = 'V8';
 const VERSIONS = [
   { v: 'V1', path: 'versions/v1/index.html', notes: 'Original prototype: 4-mushroom free-for-all, 3-minute timer, white mushroom power-ups, Easy/Normal/Hard AI.' },
   { v: 'V2', path: 'versions/v2/index.html', notes: '10-round Arcade mode ending at the lava-filled Red Castle, punch-kick-stomp moveset with combos, impact freezes, mystery-box power-ups, retro pixel look, announcer, records.' },
@@ -383,6 +373,7 @@ const VERSIONS = [
   { v: 'V5', path: 'versions/v5/index.html', notes: 'Versus: local multiplayer for up to 4 players on one screen. P1 plays WASD + Space, P2 plays the arrows + /, and game controllers can join. CPUs fill the empty spots, and a win tally is kept between rematches.' },
   { v: 'V6', path: 'versions/v6/index.html', notes: 'New touch controls: a cross d-pad plus a big A (attack) and small B (pause) button. Portrait phones now get a Game Boy-style layout, with the game on top and the controls below.' },
   { v: 'V7', path: 'versions/v7/index.html', notes: 'Touch controls tuned after play-testing: the d-pad loses Up, A (attack) and B (jump) are now the same size, and pause is a small pill at the bottom, away from the buttons.' },
+  { v: 'V8', path: 'versions/v8/index.html', notes: 'Touch layout from your sketch: left/right arrow buttons, B (down) and A (attack) side by side with a wide JUMP button under them, and a pause pill at the bottom. Same layout in portrait and landscape.' },
 ];
 
 /* =====================================================================
@@ -773,37 +764,33 @@ function readHuman(f) {
   c.spaceHeld = held(f, 'atk');
 }
 function setupTouch() {
-  // Cross d-pad: each finger on it is read as up to two directions (diagonals allowed), so up+right jumps while moving.
-  // (no Up: jumping is the B button, which play-testing showed works better than pushing up on the pad)
-  const pad = document.getElementById('tDpad'), arms = { down: pad.querySelector('.d'), left: pad.querySelector('.l'), right: pad.querySelector('.r') };
-  const dirsAt = e => {
-    const b = pad.getBoundingClientRect(), dx = (e.clientX - b.left) / b.width - 0.5, dy = (e.clientY - b.top) / b.height - 0.5, r = Math.hypot(dx, dy);
-    if (r < 0.1) return {};
-    const cx = dx / r, cy = dy / r, T = 0.42;   // each arm covers about 130 degrees, so the corners give diagonals
-    return { left: cx < -T, right: cx > T, down: cy > T };
-  };
-  const padUpdate = () => {
-    const now = { left: false, right: false, down: false };
-    for (const d of touch.dirs.values()) for (const k in now) if (d[k]) now[k] = true;
-    if (now.left && now.right) now.left = now.right = false;
+  // Left / right arrows: one touch zone split in the middle, so a thumb can slide from one arrow to the other.
+  const mv = document.getElementById('tMove'), arws = { left: mv.querySelector('.l'), right: mv.querySelector('.r') };
+  const dirAt = e => { const b = mv.getBoundingClientRect(); return e.clientX < b.left + b.width / 2 ? 'left' : 'right'; };
+  const mvUpdate = () => {
+    const now = { left: false, right: false };
+    for (const d of touch.dirs.values()) now[d] = true;
     for (const k in now) {
-      if (now[k] && !touch[k]) { touch[k] = true; onPress('touch', k); }   // down blocks / dives, left/right aim a fresh attack
-      touch[k] = now[k]; arms[k].classList.toggle('on', now[k]);
+      if (now[k] && !touch[k]) { touch[k] = true; onPress('touch', k); }   // also aims an attack that just started
+      touch[k] = now[k]; arws[k].classList.toggle('on', now[k]);
     }
   };
-  pad.addEventListener('pointerdown', e => { e.preventDefault(); A.init(); try { pad.setPointerCapture(e.pointerId); } catch (_) {} touch.dirs.set(e.pointerId, dirsAt(e)); padUpdate(); });
-  pad.addEventListener('pointermove', e => { if (touch.dirs.has(e.pointerId)) { touch.dirs.set(e.pointerId, dirsAt(e)); padUpdate(); } });
-  const padEnd = e => { touch.dirs.delete(e.pointerId); padUpdate(); };
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => pad.addEventListener(t, padEnd));
-  // A = attack (hold to charge), B = jump (acts like Up: held while pressing A gives an uppercut), pill = pause
+  mv.addEventListener('pointerdown', e => { e.preventDefault(); A.init(); try { mv.setPointerCapture(e.pointerId); } catch (_) {} touch.dirs.set(e.pointerId, dirAt(e)); mvUpdate(); });
+  mv.addEventListener('pointermove', e => { if (touch.dirs.has(e.pointerId)) { touch.dirs.set(e.pointerId, dirAt(e)); mvUpdate(); } });
+  const mvEnd = e => { touch.dirs.delete(e.pointerId); mvUpdate(); };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => mv.addEventListener(t, mvEnd));
+  // A = attack (hold to charge). B = down: block, drop through with A, double-tap in the air to dive.
+  // JUMP acts like the Up key, so holding it while pressing A gives an uppercut. Pill = pause.
   document.querySelectorAll('#touch [data-b]').forEach(el => {
     const b = el.dataset.b;
-    const upd = () => { const on = [...touch.btns.values()].includes(b); el.classList.toggle('on', on); if (b === 'jump') touch.up = on; };
+    const upd = () => { const on = [...touch.btns.values()].includes(b); el.classList.toggle('on', on); if (b === 'jump') touch.up = on; if (b === 'down') touch.down = on; };
     el.addEventListener('pointerdown', e => {
       e.preventDefault(); A.init(); try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      const was = [...touch.btns.values()].includes(b);
       touch.btns.set(e.pointerId, b); upd();
       if (b === 'atk') onPress('touch', 'atk');
       else if (b === 'jump') onPress('touch', 'up');
+      else if (b === 'down') { if (!was) onPress('touch', 'down'); }
       else if (b === 'pause') { if (inMatch()) pauseGame(); else if (game.state === 'paused') resumeGame(); }
     });
     const end = e => { if (touch.btns.get(e.pointerId) === b) touch.btns.delete(e.pointerId); upd(); };
@@ -2319,6 +2306,11 @@ function resize() {
     const m = 10; view.hs = (cw - 2 * m) / GB_HUD.w; view.hox = m; view.hoy = m + 4;
     const top = view.hoy + GB_HUD.h * view.hs + 6;
     view.s = Math.min((cw - 2 * m) / W, (sh - top - m) / H); view.ox = (cw - W * view.s) / 2; view.oy = top + Math.max(0, (sh - top - m - H * view.s) / 2);
+  } else if (touchMode) {
+    // phones/tablets held sideways: controls in side columns, pause pill in a bottom strip, the whole arena always visible between them
+    const gut = Math.round(clamp(cw * 0.22, 150, 220)), strip = 40, aw = cw - 2 * gut, ah = ch - strip;
+    document.documentElement.style.setProperty('--tgut', gut + 'px');
+    view.s = Math.min(aw / W, ah / H); view.ox = gut + (aw - W * view.s) / 2; view.oy = Math.max(4, (ah - H * view.s) / 2);
   } else { view.s = Math.min(cw / W, ch / H); view.ox = (cw - W * view.s) / 2; view.oy = (ch - H * view.s) / 2; }
   syncTouchUI();
 }

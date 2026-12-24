@@ -7,6 +7,7 @@ mark the same snapshots.
 
 | Version | Play | Summary |
 |---|---|---|
+| V8 | `versions/v8/index.html` | Touch layout from the user's sketch (arrows, B down, A attack, wide JUMP); landscape always shows the whole arena |
 | V7 | `versions/v7/index.html` | Touch controls after play-testing: no Up on the d-pad, equal A (attack) and B (jump), pause pill at the bottom |
 | V6 | `versions/v6/index.html` | New touch controls (d-pad, A attack, B pause) and a Game Boy-style portrait layout |
 | V5 | `versions/v5/index.html` | Versus: local multiplayer for up to 4 players (keyboard halves and game controllers) |
@@ -14,6 +15,51 @@ mark the same snapshots.
 | V3 | `versions/v3/index.html` | Directional combat: punch, kicks, uppercut, head stomp, block priority, Sword and Super Jump |
 | V2 | `versions/v2/index.html` | 10-round Arcade mode to the Red Castle, new moveset, retro pixel look |
 | V1 | `versions/v1/index.html` | Original prototype |
+
+---
+
+## V8 — Touch layout from the user's sketch
+
+### Changelog
+- **Portrait follows the sketch.**
+  - The health panels sit on top, with the round counter between the top two.
+  - The game is underneath.
+  - The control area has ◀ ▶ on the left and **B** and **A** side by side on the right, with a
+    wide **JUMP** button under B and A. The PAUSE pill is at the bottom.
+- **Landscape uses the same controls.** ◀ ▶ are on the left side of the screen. On the right are
+  B and A, with JUMP under them. The pause pill is at the bottom centre.
+- **What the buttons do:**
+  - **A** attacks (hold to charge).
+  - **B** is the down arrow: hold to block, B + A drops through a platform, and tapping B twice in
+    the air dive-bombs.
+  - **JUMP** jumps (press again in the air to double jump). Holding JUMP while pressing A gives an
+    uppercut.
+  - **◀ ▶** move. They are one touch zone, so a thumb can slide from one arrow to the other without
+    lifting.
+- **Landscape always shows the whole arena.** The controls now sit in a column on each side, with
+  the pause pill in a strip along the bottom, and the game is scaled to fit the space between them.
+  No control ever covers the game, including the health bars.
+
+### Design decisions to review
+- **Removed decorations:** the V6/V7 MushMash logo and speaker-grill stripes in the portrait
+  control area are gone, because the sketch doesn't have them and the buttons need the room.
+- **JUMP is dark grey** rather than magenta like A and B, so the three buttons are easy to tell
+  apart.
+- **Side columns are 22% of the screen width** each, between 150 and 220 px. On a small phone (an
+  iPhone SE held sideways) that makes the game quite small (268×151 px). It is the price of never
+  covering any of the arena.
+- **Computers are unchanged:** this layout only applies on touch devices.
+
+### Testing (headless Chromium, emulating iPhone 13 and SE in both orientations, Pixel 7 and iPad
+Mini landscape)
+- ◀ ▶ move, and sliding from ▶ to ◀ reverses direction.
+- JUMP jumps, B blocks, A attacks, JUMP + A gives an uppercut, B B in the air dives, and the pill
+  pauses.
+- No control overlaps another. The pill is at least 46 px from the nearest button.
+- In landscape, the whole 1600×900 arena is on screen with no control covering it, on all four
+  devices.
+- Desktop regressions: the Versus suite, the single-player keyboard tests and the V4 combat checks
+  (5 / 15) pass. No JavaScript errors.
 
 ---
 
