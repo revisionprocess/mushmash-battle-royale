@@ -7,11 +7,54 @@ mark the same snapshots.
 
 | Version | Play | Summary |
 |---|---|---|
+| V6 | `versions/v6/index.html` | New touch controls (d-pad, A attack, B pause) and a Game Boy-style portrait layout |
 | V5 | `versions/v5/index.html` | Versus: local multiplayer for up to 4 players (keyboard halves and game controllers) |
 | V4 | `versions/v4/index.html` | Charged attacks, dive bomb, Boredom Storms and Bombs, high score and results screen |
 | V3 | `versions/v3/index.html` | Directional combat: punch, kicks, uppercut, head stomp, block priority, Sword and Super Jump |
 | V2 | `versions/v2/index.html` | 10-round Arcade mode to the Red Castle, new moveset, retro pixel look |
 | V1 | `versions/v1/index.html` | Original prototype |
+
+---
+
+## V6 — Mobile controls & portrait (Game Boy) layout
+
+### Changelog
+- **New touch controls.** They replace V5's JUMP / BOP / BLOCK / DROP buttons.
+  - **Cross d-pad** on the left, like a PlayStation pad. Up jumps, down blocks (and, pressed twice
+    in the air, dive-bombs), and left/right move. Diagonals work, so up-right jumps while moving.
+    Each direction also aims attacks, the same way the arrow keys do.
+  - **A** (big) attacks, like the Space bar: tap for a quick hit, hold to charge. Up + A gives an
+    uppercut, and Down + A on a platform drops through it.
+  - **B** (small) pauses and resumes.
+- **Portrait phones are now supported.** V5 asked you to turn the phone sideways. Upright, the
+  game now uses a Game Boy-style layout:
+  - The top half is the game screen inside a dark bezel. The four health panels sit in a 2×2 grid
+    above the arena so they stay readable.
+  - The bottom half is the console body, with the MushMash logo, the d-pad on the left, A and B on
+    the right (A larger), and speaker-grill stripes.
+  - All menus and results screens are resized for narrow screens. Taller ones (How to Play, the
+    Versus screen) scroll.
+- In landscape, the d-pad sits bottom-left and the big A bottom-right, with the small B beside it.
+- How to Play has a new line explaining the touch controls.
+
+### Design decisions to review
+- **B pauses.** The request said B "dictates space bar", the same as A. Two attack buttons would be
+  redundant, and the landscape request asked for a small pause button next to the attack button,
+  so B is the pause button in both orientations.
+- **Removed buttons:** jump moved to d-pad up, block to d-pad down, and drop-through to Down + A
+  (which already worked on the keyboard). Nothing the touch controls could do before was lost.
+- **When the Game Boy layout is used:** on touch devices whose screen is at least 15% taller than
+  it is wide. Computers keep the normal layout even in a tall window.
+- **The canvas pause button** (top right) is hidden in portrait, because B does the same job there.
+
+### Testing (headless Chromium with iPhone 13 and iPhone SE emulation)
+- In both orientations: each d-pad arm moves, jumps and blocks, and the up-right diagonal jumps
+  while moving. A attacks, holding A charges to full and fires a level-2 attack, Up + A gives an
+  uppercut, and B pauses and resumes.
+- Portrait: menu, How to Play, Versus screen, Quick Battle results and Game Over all fit the
+  screen width at 390 and 320 px.
+- Desktop regressions: the Versus suite and single-player keyboard tests pass, and the V4 combat
+  suite gives 5 / 15 / 20 as before. No JavaScript errors.
 
 ---
 

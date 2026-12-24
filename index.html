@@ -124,23 +124,58 @@ tr.win td{background:#fff3b8}
 /* ---------- touch controls ---------- */
 #touch{position:fixed;inset:0;z-index:5;pointer-events:none;display:none}
 #touch.show{display:block}
-.tz{position:absolute;pointer-events:auto;touch-action:none;border:4px solid rgba(43,26,18,.75);background:rgba(255,246,228,.55);
-  display:grid;place-items:center;font-weight:900;color:var(--ink);font-size:16px;-webkit-user-select:none;user-select:none}
-.tz.on{background:rgba(255,230,120,.85)}
-#tPad{left:calc(14px + var(--sal));bottom:calc(14px + var(--sab));width:220px;height:104px;border-radius:52px;display:flex;justify-content:space-between;padding:0 22px}
-#tPad svg{width:40px;height:40px}
-#tPad .side{width:70px;height:70px;border-radius:50%;display:grid;place-items:center}
-#tPad .side.on{background:rgba(255,230,120,.95)}
-#tJump{right:calc(16px + var(--sar));bottom:calc(16px + var(--sab));width:104px;height:104px;border-radius:50%;font-size:18px}
-#tAtk{right:calc(132px + var(--sar));bottom:calc(14px + var(--sab));width:96px;height:96px;border-radius:50%;background:rgba(255,170,150,.65);font-size:16px}
-#tBlock{right:calc(136px + var(--sar));bottom:calc(122px + var(--sab));width:66px;height:66px;border-radius:50%;font-size:12px}
-#tDrop{right:calc(34px + var(--sar));bottom:calc(132px + var(--sab));width:66px;height:66px;border-radius:50%;font-size:12px}
+.tz{position:absolute;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}
+/* cross d-pad (landscape: bottom left) */
+#tDpad{left:calc(18px + var(--sal));bottom:calc(16px + var(--sab));width:168px;height:168px;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.35))}
+#tDpad .arm,#tDpad .hub{position:absolute;background:#33313a;border:3px solid #15141a}
+#tDpad .u{left:33%;top:0;width:34%;height:38%;border-radius:8px 8px 0 0;border-bottom:0}
+#tDpad .d{left:33%;bottom:0;width:34%;height:38%;border-radius:0 0 8px 8px;border-top:0}
+#tDpad .l{top:33%;left:0;width:38%;height:34%;border-radius:8px 0 0 8px;border-right:0}
+#tDpad .r{top:33%;right:0;width:38%;height:34%;border-radius:0 8px 8px 0;border-left:0}
+#tDpad .hub{left:31%;top:31%;width:38%;height:38%;border:0;background:#33313a}
+#tDpad .arm::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border:9px solid transparent;opacity:.55}
+#tDpad .u::after{border-bottom-color:#bdb8c8;border-top-width:0;top:-6px}
+#tDpad .d::after{border-top-color:#bdb8c8;border-bottom-width:0;bottom:-6px}
+#tDpad .l::after{border-right-color:#bdb8c8;border-left-width:0;left:-6px}
+#tDpad .r::after{border-left-color:#bdb8c8;border-right-width:0;right:-6px}
+#tDpad .arm.on{background:#5a5766}
+/* A (attack) and B (pause) */
+.gbb{border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid #4a0d25;
+  background:radial-gradient(circle at 35% 30%,#d8467a,#a3184a 70%);box-shadow:3px 4px 0 rgba(0,0,0,.35);color:#fff}
+.gbb b{font-size:40px;line-height:1;font-family:var(--font);text-shadow:2px 2px 0 rgba(0,0,0,.3)}
+.gbb small{position:absolute;bottom:-22px;font-size:12px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:1px 1px 0 #000}
+.gbb.on{filter:brightness(1.25);transform:translateY(2px)}
+#tAtk{right:calc(20px + var(--sar));bottom:calc(30px + var(--sab));width:128px;height:128px}
+#tPause{right:calc(160px + var(--sar));bottom:calc(30px + var(--sab));width:60px;height:60px}
+#tPause b{font-size:24px} #tPause small{font-size:10px;bottom:-18px}
+.gbbrand,.grill{display:none}
 @media (max-height:420px){
-  #tPad{width:190px;height:90px} #tPad .side{width:60px;height:60px}
-  #tJump{width:92px;height:92px} #tAtk{width:84px;height:84px;right:calc(118px + var(--sar))}
-  #tBlock{width:58px;height:58px;right:calc(124px + var(--sar));bottom:calc(108px + var(--sab))}
-  #tDrop{width:58px;height:58px;right:calc(30px + var(--sar));bottom:calc(116px + var(--sab))}
+  #tDpad{width:146px;height:146px} #tAtk{width:110px;height:110px} #tPause{width:54px;height:54px;right:calc(140px + var(--sar))}
 }
+/* ---------- portrait phones: Game Boy layout (body.gb is set by resize()) ---------- */
+body.gb{background:#cfcabd}
+body.gb #touch{display:block;top:var(--gbTop,56%);background:linear-gradient(#d9d4c7,#c4beb0);border-top:4px solid #a8a293;z-index:5}
+body.gb .gbbrand{display:block;position:absolute;left:0;right:0;top:8px;text-align:center;color:#3b3a7a;font-style:italic;pointer-events:none}
+body.gb .gbbrand b{font-size:20px;letter-spacing:1px} body.gb .gbbrand span{display:block;font-size:10px;font-weight:900;letter-spacing:3px;color:#7a2b4a}
+body.gb #tDpad{left:6vw;top:calc(50% - 4px);bottom:auto;width:min(40vw,176px);height:min(40vw,176px);transform:translateY(-50%)}
+body.gb #tAtk{right:6vw;top:calc(50% - min(31vw,130px) * .85);bottom:auto;width:min(31vw,130px);height:min(31vw,130px)}
+body.gb #tPause{right:calc(6vw + min(31vw,130px) + 4px);top:calc(50% + 6px);bottom:auto;width:min(15vw,62px);height:min(15vw,62px)}
+body.gb .grill{display:flex;gap:7px;position:absolute;right:8vw;bottom:calc(14px + var(--sab));transform:rotate(-28deg);pointer-events:none}
+body.gb .grill i{display:block;width:6px;height:44px;border-radius:3px;background:#a59f90;box-shadow:inset 1px 1px 0 #8d8778}
+body.gb #spect{bottom:auto;top:calc(var(--gbTop,56%) - 62px)}
+body.gb .screen{z-index:10}
+/* menus sized by width in portrait (most landscape sizes are based on the screen height) */
+body.gb .panel{padding:14px 12px;width:100%}
+body.gb .logo{font-size:13vw} body.gb .sub{font-size:3.4vw} body.gb .label{font-size:3.6vw}
+body.gb .chars{flex-wrap:nowrap;gap:2vw} body.gb .card{width:21vw;padding:2px 2px 4px} body.gb .card span{font-size:3vw}
+body.gb .big{font-size:7vw;padding:8px 16px} body.gb .big small{font-size:2.6vw}
+body.gb .btn,body.gb .seg button{font-size:3.6vw;padding:6px 10px;min-height:40px}
+body.gb .row{gap:8px;flex-wrap:wrap;justify-content:center}
+body.gb .title{font-size:9vw} body.gb .how h2,body.gb .pause h2,body.gb .vers h2{font-size:7vw}
+body.gb .how li{font-size:3.6vw} body.gb .tiles{grid-template-columns:repeat(2,minmax(0,1fr))} body.gb .tiles.t8{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.gb .slots{flex-wrap:wrap} body.gb .slot{width:40vw} body.gb .lobby .ljoin{font-size:3.2vw}
+body.gb .lobby .lnote,body.gb .lobby .lsub{font-size:3vw}
+body.gb .tile span{font-size:2.4vw;letter-spacing:0;overflow-wrap:anywhere}
 @media (max-height:480px){
   .lobby{gap:4px;padding-top:8px;padding-bottom:8px} .lobby h2{font-size:20px;margin:0} .lobby .lnote,.lobby .lsub:not(.row .lsub){display:none}
   .lobby .ljoin{font-size:11px;gap:2px 10px} .slot{width:92px;padding:2px} .slot canvas{width:44%} .slot .who{font-size:16px} .slot .how{min-height:0} .lobby .big{padding:4px 18px}
@@ -160,7 +195,6 @@ tr.win td{background:#fff3b8}
 #rotate{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#173a28;color:#fff;text-align:center;font-size:22px;padding:30px}
 #rotate .ph{width:60px;height:100px;border:5px solid #fff;border-radius:12px;margin:0 auto 18px;animation:rot 1.6s ease-in-out infinite}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait) and (pointer:coarse){#rotate{display:grid}}
 @media (prefers-reduced-motion:reduce){#rotate .ph{animation:none}.card,.big{transition:none}}
 </style>
 </head>
@@ -232,6 +266,7 @@ tr.win td{background:#fff3b8}
       <li>Land on someone's head for a <b>HEAD STOMP</b> &mdash; 20 damage and it can't be blocked! An uppercut stops it.</li>
       <li><span class="pu">A</span>Giant <span class="pu">B</span>Blaster <span class="pu">C</span>Sword <span class="pu">D</span>Super Jump &mdash; grab the boxes! Arrows aim them too.</li>
       <li>Knock out all three mushrooms to clear a round. Survive 10 rounds to reach the Red Castle.</li>
+      <li><b>Phone / tablet:</b> the d-pad moves (up jumps, down blocks), <b>A</b> attacks (hold to charge), <b>B</b> pauses. Hold your phone upright for the Game Boy layout.</li>
       <li><b>Versus:</b> up to 4 players on one screen. P1 <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span>+<span class="k">Space</span>, P2 arrows+<span class="k">/</span>, or plug in game controllers. On your own, WASD and controllers work too.</li>
     </ul>
     <button id="howClose" class="big">GOT IT!</button>
@@ -319,14 +354,13 @@ tr.win td{background:#fff3b8}
 
 <!-- ===================== TOUCH CONTROLS ===================== -->
 <div id="touch">
-  <div id="tPad" class="tz" aria-label="Move">
-    <div class="side" data-s="-1"><svg viewBox="0 0 40 40"><path d="M28 6 L8 20 L28 34 Z" fill="#2b1a12"/></svg></div>
-    <div class="side" data-s="1"><svg viewBox="0 0 40 40"><path d="M12 6 L32 20 L12 34 Z" fill="#2b1a12"/></svg></div>
+  <div class="gbbrand"><b>MushMash</b><span>BATTLE ROYALE</span></div>
+  <div id="tDpad" class="tz" aria-label="D-pad: up jumps, down blocks">
+    <i class="arm u"></i><i class="arm l"></i><i class="arm r"></i><i class="arm d"></i><i class="hub"></i>
   </div>
-  <div id="tJump" class="tz" data-b="jump">JUMP</div>
-  <div id="tAtk" class="tz" data-b="atk">BOP</div>
-  <div id="tBlock" class="tz" data-b="block">BLOCK</div>
-  <div id="tDrop" class="tz" data-b="drop">DROP</div>
+  <div id="tAtk" class="tz gbb" data-b="atk" aria-label="A: attack (hold to charge)"><b>A</b><small>ATTACK</small></div>
+  <div id="tPause" class="tz gbb" data-b="pause" aria-label="B: pause"><b>B</b><small>PAUSE</small></div>
+  <div class="grill"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 <div id="rotate"><div><div class="ph"></div>Turn your device sideways to play!</div></div>
 
@@ -336,13 +370,14 @@ tr.win td{background:#fff3b8}
 /* =====================================================================
    0. VERSION HISTORY (shown in the Versions menu)
    ===================================================================== */
-const VERSION = 'V5';
+const VERSION = 'V6';
 const VERSIONS = [
   { v: 'V1', path: 'versions/v1/index.html', notes: 'Original prototype: 4-mushroom free-for-all, 3-minute timer, white mushroom power-ups, Easy/Normal/Hard AI.' },
   { v: 'V2', path: 'versions/v2/index.html', notes: '10-round Arcade mode ending at the lava-filled Red Castle, punch-kick-stomp moveset with combos, impact freezes, mystery-box power-ups, retro pixel look, announcer, records.' },
   { v: 'V3', path: 'versions/v3/index.html', notes: 'Directional combat: punch, left/right kicks, uppercut, unblockable 20 HP head stomps, Down-always-blocks. New Sword (C) and Speed & Super Jump (D) power-ups, 4-way Blaster, comic hit words.' },
   { v: 'V4', path: 'versions/v4/index.html', notes: 'Hold-Space charged attacks (10/15), Down-Down dive bomb, Boredom Storms and Boredom Bombs from Round 2, high score and a full results screen.' },
   { v: 'V5', path: 'versions/v5/index.html', notes: 'Versus: local multiplayer for up to 4 players on one screen. P1 plays WASD + Space, P2 plays the arrows + /, and game controllers can join. CPUs fill the empty spots, and a win tally is kept between rematches.' },
+  { v: 'V6', path: 'versions/v6/index.html', notes: 'New touch controls: a cross d-pad plus a big A (attack) and small B (pause) button. Portrait phones now get a Game Boy-style layout, with the game on top and the controls below.' },
 ];
 
 /* =====================================================================
@@ -606,7 +641,7 @@ const HIT_SFX = { 'KAPOW!': () => sfx.kapow(), 'CRASH!': () => { sfx.boom(); sfx
    4. INPUT — Arrow keys + Space (plus Esc / Enter for menus) and touch
    ===================================================================== */
 const keys = Object.create(null);
-const touch = { left: false, right: false, block: false, pads: new Map(), btns: new Map() };
+const touch = { left: false, right: false, up: false, down: false, dirs: new Map(), btns: new Map() };
 let touchMode = false;
 const KEYSETS = CONFIG.controls.keysets;
 const GAME_KEYS = new Set(Object.values(KEYSETS).flatMap(Object.keys));
@@ -625,7 +660,7 @@ function setHeld(set, action) {
   if (ks) { for (const code in ks) if (ks[code] === action && keys[code]) return true; return false; }
   if (set === 'touch') {
     const b = [...touch.btns.values()];
-    return action === 'left' ? touch.left : action === 'right' ? touch.right : action === 'down' ? touch.block : action === 'up' ? b.includes('jump') : action === 'atk' ? b.includes('atk') : false;
+    return action === 'atk' ? b.includes('atk') : action in touch ? !!touch[action] : false;
   }
   const pad = padState[PADS.indexOf(set)]; return !!(pad && pad.held[action]);
 }
@@ -715,12 +750,12 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.code] = false; });
 function clearInputs() {
   for (const k in keys) keys[k] = false;
-  touch.pads.clear(); touch.btns.clear(); touch.left = touch.right = touch.block = false;
+  touch.dirs.clear(); touch.btns.clear(); touch.left = touch.right = touch.up = touch.down = false;
   document.querySelectorAll('#touch .on').forEach(el => el.classList.remove('on'));
 }
 addEventListener('blur', clearInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInputs(); if (inMatch()) pauseGame(); } });
-addEventListener('pointerdown', e => { A.init(); if (e.pointerType === 'touch' && !touchMode) { touchMode = true; syncTouchUI(); } }, true);
+addEventListener('pointerdown', e => { A.init(); if (e.pointerType === 'touch' && !touchMode) { touchMode = true; resize(); syncTouchUI(); } }, true);
 ['gesturestart', 'gesturechange', 'dblclick'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 document.addEventListener('touchmove', e => { if (!e.target.closest('.screen')) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', e => e.preventDefault());
@@ -733,31 +768,42 @@ function readHuman(f) {
   c.spaceHeld = held(f, 'atk');
 }
 function setupTouch() {
-  const pad = document.getElementById('tPad'), sides = pad.querySelectorAll('.side');
-  const padUpdate = () => {
-    let l = false, r = false; for (const d of touch.pads.values()) { if (d < 0) l = true; else r = true; }
-    if (l && !touch.left) onPress('touch', 'left'); if (r && !touch.right) onPress('touch', 'right');
-    touch.left = l; touch.right = r; sides[0].classList.toggle('on', l); sides[1].classList.toggle('on', r);
+  // Cross d-pad: each finger on it is read as up to two directions (diagonals allowed), so up+right jumps while moving.
+  const pad = document.getElementById('tDpad'), arms = { up: pad.querySelector('.u'), down: pad.querySelector('.d'), left: pad.querySelector('.l'), right: pad.querySelector('.r') };
+  const dirsAt = e => {
+    const b = pad.getBoundingClientRect(), dx = (e.clientX - b.left) / b.width - 0.5, dy = (e.clientY - b.top) / b.height - 0.5, r = Math.hypot(dx, dy);
+    if (r < 0.1) return {};
+    const cx = dx / r, cy = dy / r, T = 0.42;   // each arm covers about 130 degrees, so the corners give diagonals
+    return { left: cx < -T, right: cx > T, up: cy < -T, down: cy > T };
   };
-  const padDir = e => { const b = pad.getBoundingClientRect(); return e.clientX < b.left + b.width / 2 ? -1 : 1; };
-  pad.addEventListener('pointerdown', e => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (_) {} touch.pads.set(e.pointerId, padDir(e)); padUpdate(); });
-  pad.addEventListener('pointermove', e => { if (touch.pads.has(e.pointerId)) { touch.pads.set(e.pointerId, padDir(e)); padUpdate(); } });
-  const padEnd = e => { touch.pads.delete(e.pointerId); padUpdate(); };
+  const padUpdate = () => {
+    const now = { left: false, right: false, up: false, down: false };
+    for (const d of touch.dirs.values()) for (const k in now) if (d[k]) now[k] = true;
+    if (now.left && now.right) now.left = now.right = false;
+    for (const k in now) {
+      if (now[k] && !touch[k]) { touch[k] = true; onPress('touch', k); }   // up jumps, down blocks / dives, left/right aim a fresh attack
+      touch[k] = now[k]; arms[k].classList.toggle('on', now[k]);
+    }
+  };
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); A.init(); try { pad.setPointerCapture(e.pointerId); } catch (_) {} touch.dirs.set(e.pointerId, dirsAt(e)); padUpdate(); });
+  pad.addEventListener('pointermove', e => { if (touch.dirs.has(e.pointerId)) { touch.dirs.set(e.pointerId, dirsAt(e)); padUpdate(); } });
+  const padEnd = e => { touch.dirs.delete(e.pointerId); padUpdate(); };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => pad.addEventListener(t, padEnd));
+  // A = attack (hold to charge), B = pause
   document.querySelectorAll('#touch [data-b]').forEach(el => {
     const b = el.dataset.b;
-    const upd = () => { const on = [...touch.btns.values()].includes(b); el.classList.toggle('on', on); if (b === 'block') touch.block = on; };
+    const upd = () => el.classList.toggle('on', [...touch.btns.values()].includes(b));
     el.addEventListener('pointerdown', e => {
-      e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {}
-      if (b === 'block' && ![...touch.btns.values()].includes('block')) onPress('touch', 'down');
+      e.preventDefault(); A.init(); try { el.setPointerCapture(e.pointerId); } catch (_) {}
       touch.btns.set(e.pointerId, b); upd();
-      if (b === 'jump' || b === 'atk' || b === 'drop') onPress('touch', b === 'jump' ? 'up' : b);
+      if (b === 'atk') onPress('touch', 'atk');
+      else if (b === 'pause') { if (inMatch()) pauseGame(); else if (game.state === 'paused') resumeGame(); }
     });
     const end = e => { if (touch.btns.get(e.pointerId) === b) touch.btns.delete(e.pointerId); upd(); };
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => el.addEventListener(t, end));
   });
 }
-function syncTouchUI() { ui.touch.classList.toggle('show', touchMode && inMatch()); }
+function syncTouchUI() { ui.touch.classList.toggle('show', touchMode && (inMatch() || view.gb)); }
 
 /* =====================================================================
    5. ARENA — themes (forest / Red Castle), parallax layers, platforms, lava
@@ -2250,11 +2296,24 @@ function update(dt) {
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const lo = document.createElement('canvas'); lo.width = Math.round(W * PX); lo.height = Math.round(H * PX);
 const lctx = lo.getContext('2d');
-const view = { s: 1, ox: 0, oy: 0, dpr: 1 };
+const view = { s: 1, ox: 0, oy: 0, dpr: 1, gb: false, hs: 1, hox: 0, hoy: 0 };
+// Portrait HUD: the four health panels in a 2x2 grid with the clock between the top two (units, scaled to the screen width)
+const GB_HUD = { w: 830, h: 186, pos: [[10, 8], [490, 8], [10, 98], [490, 98]], clock: 415 };
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2), cw = innerWidth, ch = innerHeight;
-  view.dpr = dpr; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
-  view.s = Math.min(cw / W, ch / H); view.ox = (cw - W * view.s) / 2; view.oy = (ch - H * view.s) / 2;
+  // phones held upright: Game Boy layout, game "screen" on top, controls below
+  view.gb = touchMode && ch > cw * 1.15;
+  document.body.classList.toggle('gb', view.gb);
+  const sh = view.gb ? Math.round(ch * 0.52) : ch;
+  document.documentElement.style.setProperty('--gbTop', sh + 'px');
+  cv.style.height = view.gb ? sh + 'px' : '';
+  view.dpr = dpr; cv.width = Math.round(cw * dpr); cv.height = Math.round(sh * dpr);
+  if (view.gb) {
+    const m = 10; view.hs = (cw - 2 * m) / GB_HUD.w; view.hox = m; view.hoy = m + 4;
+    const top = view.hoy + GB_HUD.h * view.hs + 6;
+    view.s = Math.min((cw - 2 * m) / W, (sh - top - m) / H); view.ox = (cw - W * view.s) / 2; view.oy = top + Math.max(0, (sh - top - m - H * view.s) / 2);
+  } else { view.s = Math.min(cw / W, ch / H); view.ox = (cw - W * view.s) / 2; view.oy = (ch - H * view.s) / 2; }
+  syncTouchUI();
 }
 addEventListener('resize', resize);
 function txt(c, s, x, y, size, fill, align = 'center', lw = 6) {
@@ -2417,7 +2476,7 @@ function drawWorld(c) {
 const HUD_X = [20, 360, 840, 1180], PANEL_W = 330, PAUSE_BTN = { x: 1553, y: 51, r: 27 };
 function drawHUD(c) {
   game.fighters.forEach(f => {
-    const x = HUD_X[ORDER.indexOf(f.colorKey)], y = 12, out = !f.alive;
+    const oi = ORDER.indexOf(f.colorKey), x = view.gb ? GB_HUD.pos[oi][0] : HUD_X[oi], y = view.gb ? GB_HUD.pos[oi][1] : 12, out = !f.alive;
     c.save(); if (out) c.globalAlpha = 0.6;
     c.fillStyle = OUT; c.fillRect(x + 5, y + 5, PANEL_W, 76);
     c.fillStyle = out ? '#d8d2c6' : '#fff6e4'; c.strokeStyle = OUT; c.lineWidth = 4;
@@ -2451,6 +2510,7 @@ function drawHUD(c) {
     if (out) { c.save(); c.translate(x + PANEL_W / 2, y + 40); c.rotate(-0.12); txt(c, 'K.O.', 0, 0, 40, '#ff5a4d', 'center', 7); c.restore(); }
   });
   const arcade = game.mode === 'arcade', final = arcade && game.round === CONFIG.arcade.rounds;
+  c.save(); if (view.gb) c.translate(GB_HUD.clock - 765, -4);   // clock sits between the top two panels in portrait
   c.fillStyle = OUT; c.fillRect(705, 17, 130, 64);
   c.fillStyle = final ? '#7a1018' : game.suddenDeath ? '#ff5a4d' : '#fff6e4'; c.strokeStyle = OUT; c.lineWidth = 4;
   c.fillRect(700, 12, 130, 64); c.strokeRect(700, 12, 130, 64);
@@ -2458,7 +2518,8 @@ function drawHUD(c) {
   else txt(c, mmss(game.clock), 765, 45, 34, game.clock < 10 && game.state === 'playing' ? '#ffdd33' : '#ffffff', 'center', 6);
   if (game.suddenDeath) txt(c, 'SUDDEN DEATH', 765, 96, 16, '#ff5a4d', 'center', 4);
   if (arcade && game.player) txt(c, 'KOs ' + game.player.stats.kos, 765, 96, 16, '#ffffff', 'center', 4);
-  if (inMatch() || game.state === 'paused') {
+  c.restore();
+  if (!view.gb && (inMatch() || game.state === 'paused')) {   // portrait uses the B button instead
     const b = PAUSE_BTN;
     c.fillStyle = OUT; c.fillRect(b.x - b.r + 4, b.y - b.r + 4, b.r * 2, b.r * 2);
     c.fillStyle = '#fff6e4'; c.strokeStyle = OUT; c.lineWidth = 4; c.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2); c.strokeRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
@@ -2506,12 +2567,17 @@ function render() {
   // screen
   const d = view.dpr;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = THEMES[game.theme].frame; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = view.gb ? '#3d3f4d' : THEMES[game.theme].frame; ctx.fillRect(0, 0, cv.width, cv.height);   // portrait: dark screen bezel
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(lo, Math.round(view.ox * d), Math.round(view.oy * d), Math.round(W * view.s * d), Math.round(H * view.s * d));
   ctx.imageSmoothingEnabled = true;
-  ctx.setTransform(d * view.s, 0, 0, d * view.s, d * view.ox, d * view.oy);
-  if (game.state !== 'menu' && game.state !== 'lobby') { drawHUD(ctx); drawCenterText(ctx); }
+  if (game.state !== 'menu' && game.state !== 'lobby') {
+    if (view.gb) ctx.setTransform(d * view.hs, 0, 0, d * view.hs, d * view.hox, d * view.hoy);
+    else ctx.setTransform(d * view.s, 0, 0, d * view.s, d * view.ox, d * view.oy);
+    drawHUD(ctx);
+    ctx.setTransform(d * view.s, 0, 0, d * view.s, d * view.ox, d * view.oy);
+    drawCenterText(ctx);
+  }
 }
 
 /* =====================================================================
@@ -2571,6 +2637,7 @@ $('overChar').addEventListener('click', toMenu);
 $('champRetry').addEventListener('click', startArcade);
 $('champChar').addEventListener('click', toMenu);
 cv.addEventListener('pointerdown', e => {
+  if (view.gb) return;
   const x = (e.clientX - view.ox) / view.s, y = (e.clientY - view.oy) / view.s;
   if (Math.abs(x - PAUSE_BTN.x) < PAUSE_BTN.r + 14 && Math.abs(y - PAUSE_BTN.y) < PAUSE_BTN.r + 14) { if (inMatch()) pauseGame(); else if (game.state === 'paused') resumeGame(); }
 });
