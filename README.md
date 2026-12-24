@@ -42,6 +42,8 @@ versions/vN/index.html  every earlier version, kept unchanged and playable
 VERSIONS.md             changelog, design decisions and test notes for each version
 ```
 
+The public site is served by GitHub Pages from the `gh-pages` branch. After changing `main`, push the same commit to `gh-pages` too (`git push origin main:gh-pages`) so the live game updates.
+
 All balance values (damage, timings, AI per round, hazards, scoring) are in the `CONFIG` block near the top of `index.html`.
 
 ## Run locally
