@@ -125,14 +125,22 @@ tr.win td{background:#fff3b8}
 #touch{position:fixed;inset:0;z-index:5;pointer-events:none;display:none}
 #touch.show{display:block}
 .tz{position:absolute;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}
-/* left / right arrows (one zone, so a thumb can slide from one to the other) */
-/* Landscape: the controls live in two side columns --tgut wide (set by resize()), and the game is shrunk to fit between them */
-#tMove{left:calc(12px + var(--sal));bottom:calc(40px + var(--sab));width:calc(var(--tgut,200px) - 24px);height:calc((var(--tgut,200px) - 24px) * .46);display:flex;justify-content:space-between}
-#tMove .arw{position:relative;width:47%;height:100%;border-radius:14px;background:#33313a;border:3px solid #15141a;box-shadow:3px 4px 0 rgba(0,0,0,.35)}
-#tMove .arw::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border:20px solid transparent;opacity:.8}
-#tMove .l::after{border-right:28px solid #d9d4e4;border-left-width:0}
-#tMove .r::after{border-left:28px solid #d9d4e4;border-right-width:0}
-#tMove .arw.on{background:#5a5766;transform:translateY(2px)}
+/* Movement touchpad (like a PS5 pad): swipe to set a direction that stays until you swipe back, tap to stop.
+   Landscape: the controls live in two side columns --tgut wide (set by resize()), and the game is shrunk to fit between them */
+#tPad{left:calc(12px + var(--sal));bottom:calc(40px + var(--sab));width:calc(var(--tgut,200px) - 24px);
+  height:calc((var(--tgut,200px) - 40px) / 2 + 28px + (var(--tgut,200px) - 24px) * .3);
+  border-radius:18px;border:3px solid #15141a;background:linear-gradient(160deg,#45424f,#2c2a34 60%,#25232c);
+  box-shadow:3px 4px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.12);overflow:hidden}
+#tPad::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .12s}
+#tPad.goL::before{opacity:1;background:linear-gradient(90deg,rgba(255,211,106,.45),transparent 60%)}
+#tPad.goR::before{opacity:1;background:linear-gradient(270deg,rgba(255,211,106,.45),transparent 60%)}
+#tPad .mid{position:absolute;left:50%;top:12%;bottom:22%;border-left:2px dashed rgba(220,215,235,.35)}
+#tPad .pl,#tPad .pr{position:absolute;top:calc(50% - 10px);transform:translateY(-50%);font-style:normal;font-size:26px;color:rgba(220,215,235,.45);transition:color .1s,transform .1s}
+#tPad .pl{left:14%} #tPad .pr{right:14%}
+#tPad.goL .pl,#tPad.goR .pr{color:#ffd36a;transform:translateY(-50%) scale(1.25);text-shadow:0 0 10px rgba(255,211,106,.8)}
+#tPad .dot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.5);display:none;pointer-events:none}
+#tPad.touching .dot{display:block}
+#tPad .hint{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-size:9px;font-weight:900;letter-spacing:1.5px;color:rgba(220,215,235,.5)}
 /* B (down) and A (attack) side by side, wide JUMP under them */
 .gbb{border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid #4a0d25;
   background:radial-gradient(circle at 35% 30%,#d8467a,#a3184a 70%);box-shadow:3px 4px 0 rgba(0,0,0,.35);color:#fff}
@@ -144,7 +152,6 @@ tr.win td{background:#fff3b8}
 #tDown,#tAtk{width:calc((var(--tgut,200px) - 40px) / 2);height:calc((var(--tgut,200px) - 40px) / 2);bottom:calc(40px + (var(--tgut,200px) - 24px) * .3 + 28px + var(--sab))}
 #tAtk{right:calc(12px + var(--sar))} #tDown{right:calc(28px + (var(--tgut,200px) - 40px) / 2 + var(--sar))}
 #tJump{right:calc(12px + var(--sar));bottom:calc(40px + var(--sab));width:calc(var(--tgut,200px) - 24px);height:calc((var(--tgut,200px) - 24px) * .3)}
-#tMove .arw::after{transform:scale(.8)}
 /* pause: small pill at the bottom centre, far from both thumbs */
 #tPause{left:50%;bottom:calc(8px + var(--sab));transform:translateX(-50%);width:84px;height:28px;border-radius:14px;
   background:#8c8698;border:3px solid #4e4a58;color:#fff;font-size:11px;font-weight:900;letter-spacing:2px;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.3);opacity:.85}
@@ -152,8 +159,8 @@ tr.win td{background:#fff3b8}
 /* ---------- portrait phones: Game Boy-style layout (body.gb is set by resize()) ---------- */
 body.gb{background:#cfcabd}
 body.gb #touch{display:block;top:var(--gbTop,56%);background:linear-gradient(#d9d4c7,#c4beb0);border-top:4px solid #a8a293;z-index:5}
-body.gb #tMove{left:5vw;top:13%;bottom:auto;width:44vw;height:min(20vw,92px)}
-body.gb #tMove .arw::after{transform:none}
+body.gb #tPad{left:5vw;top:13%;bottom:auto;width:44vw;height:calc(min(20vw,92px) + 32px + min(15vw,66px))}
+body.gb #tPad .hint{font-size:10px}
 body.gb #tDown,body.gb #tAtk{top:13%;bottom:auto;width:min(20vw,92px);height:min(20vw,92px)}
 body.gb #tAtk{right:5vw} body.gb #tDown{right:calc(5vw + min(20vw,92px) + 4vw)}
 body.gb #tJump{right:5vw;top:calc(13% + min(20vw,92px) + 32px);bottom:auto;width:calc(min(20vw,92px) * 2 + 4vw);height:min(15vw,66px)}
@@ -262,7 +269,7 @@ body.gb .tile span{font-size:2.4vw;letter-spacing:0;overflow-wrap:anywhere}
       <li>Land on someone's head for a <b>HEAD STOMP</b> &mdash; 20 damage and it can't be blocked! An uppercut stops it.</li>
       <li><span class="pu">A</span>Giant <span class="pu">B</span>Blaster <span class="pu">C</span>Sword <span class="pu">D</span>Super Jump &mdash; grab the boxes! Arrows aim them too.</li>
       <li>Knock out all three mushrooms to clear a round. Survive 10 rounds to reach the Red Castle.</li>
-      <li><b>Phone / tablet:</b> &#9664; &#9654; move, <b>JUMP</b> jumps, <b>A</b> attacks (hold to charge), <b>B</b> is down (block; B+A drops through a platform; B B in the air dives). Hold JUMP while pressing A for an uppercut. PAUSE is the small button at the bottom.</li>
+      <li><b>Phone / tablet:</b> swipe the pad right or left to run that way (you keep going until you swipe back), tap it to stop, <b>JUMP</b> jumps, <b>A</b> attacks (hold to charge), <b>B</b> is down (block; B+A drops through a platform; B B in the air dives). Hold JUMP while pressing A for an uppercut. PAUSE is the small button at the bottom.</li>
       <li><b>Versus:</b> up to 4 players on one screen. P1 <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span>+<span class="k">Space</span>, P2 arrows+<span class="k">/</span>, or plug in game controllers. On your own, WASD and controllers work too.</li>
     </ul>
     <button id="howClose" class="big">GOT IT!</button>
@@ -350,7 +357,7 @@ body.gb .tile span{font-size:2.4vw;letter-spacing:0;overflow-wrap:anywhere}
 
 <!-- ===================== TOUCH CONTROLS ===================== -->
 <div id="touch">
-  <div id="tMove" class="tz" aria-label="Move left / right (slide between the arrows)"><i class="arw l"></i><i class="arw r"></i></div>
+  <div id="tPad" class="tz" aria-label="Movement pad: swipe right or left to run that way, tap to stop"><i class="pl">&#9664;</i><i class="mid"></i><i class="pr">&#9654;</i><i class="dot"></i><span class="hint">SWIPE &middot; TAP TO STOP</span></div>
   <div id="tDown" class="tz gbb" data-b="down" aria-label="B: down (block, drop through with A, double-tap in the air to dive)"><b>B</b><small>DOWN</small></div>
   <div id="tAtk" class="tz gbb" data-b="atk" aria-label="A: attack (hold to charge)"><b>A</b><small>ATTACK</small></div>
   <div id="tJump" class="tz gbb wide" data-b="jump" aria-label="Jump (hold it while pressing A for an uppercut)"><b>JUMP</b></div>
@@ -364,7 +371,7 @@ body.gb .tile span{font-size:2.4vw;letter-spacing:0;overflow-wrap:anywhere}
 /* =====================================================================
    0. VERSION HISTORY (shown in the Versions menu)
    ===================================================================== */
-const VERSION = 'V8';
+const VERSION = 'V9';
 const VERSIONS = [
   { v: 'V1', path: 'versions/v1/index.html', notes: 'Original prototype: 4-mushroom free-for-all, 3-minute timer, white mushroom power-ups, Easy/Normal/Hard AI.' },
   { v: 'V2', path: 'versions/v2/index.html', notes: '10-round Arcade mode ending at the lava-filled Red Castle, punch-kick-stomp moveset with combos, impact freezes, mystery-box power-ups, retro pixel look, announcer, records.' },
@@ -374,6 +381,7 @@ const VERSIONS = [
   { v: 'V6', path: 'versions/v6/index.html', notes: 'New touch controls: a cross d-pad plus a big A (attack) and small B (pause) button. Portrait phones now get a Game Boy-style layout, with the game on top and the controls below.' },
   { v: 'V7', path: 'versions/v7/index.html', notes: 'Touch controls tuned after play-testing: the d-pad loses Up, A (attack) and B (jump) are now the same size, and pause is a small pill at the bottom, away from the buttons.' },
   { v: 'V8', path: 'versions/v8/index.html', notes: 'Touch layout from your sketch: left/right arrow buttons, B (down) and A (attack) side by side with a wide JUMP button under them, and a pause pill at the bottom. Same layout in portrait and landscape.' },
+  { v: 'V9', path: 'versions/v9/index.html', notes: 'Movement touchpad, like a PS5 controller pad: swipe right or left and your mushroom keeps running that way until you swipe back, and a tap stops it.' },
 ];
 
 /* =====================================================================
@@ -637,7 +645,7 @@ const HIT_SFX = { 'KAPOW!': () => sfx.kapow(), 'CRASH!': () => { sfx.boom(); sfx
    4. INPUT — Arrow keys + Space (plus Esc / Enter for menus) and touch
    ===================================================================== */
 const keys = Object.create(null);
-const touch = { left: false, right: false, up: false, down: false, dirs: new Map(), btns: new Map() };
+const touch = { left: false, right: false, up: false, down: false, latch: 0, dirs: new Map(), btns: new Map() };
 let touchMode = false;
 const KEYSETS = CONFIG.controls.keysets;
 const GAME_KEYS = new Set(Object.values(KEYSETS).flatMap(Object.keys));
@@ -746,7 +754,8 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.code] = false; });
 function clearInputs() {
   for (const k in keys) keys[k] = false;
-  touch.dirs.clear(); touch.btns.clear(); touch.left = touch.right = touch.up = touch.down = false;
+  touch.dirs.clear(); touch.btns.clear(); touch.left = touch.right = touch.up = touch.down = false; touch.latch = 0;   // pausing or a new round stops a latched run
+  document.querySelectorAll('#tPad').forEach(el => el.classList.remove('goL', 'goR'));
   document.querySelectorAll('#touch .on').forEach(el => el.classList.remove('on'));
 }
 addEventListener('blur', clearInputs);
@@ -764,21 +773,38 @@ function readHuman(f) {
   c.spaceHeld = held(f, 'atk');
 }
 function setupTouch() {
-  // Left / right arrows: one touch zone split in the middle, so a thumb can slide from one arrow to the other.
-  const mv = document.getElementById('tMove'), arws = { left: mv.querySelector('.l'), right: mv.querySelector('.r') };
-  const dirAt = e => { const b = mv.getBoundingClientRect(); return e.clientX < b.left + b.width / 2 ? 'left' : 'right'; };
-  const mvUpdate = () => {
-    const now = { left: false, right: false };
-    for (const d of touch.dirs.values()) now[d] = true;
-    for (const k in now) {
-      if (now[k] && !touch[k]) { touch[k] = true; onPress('touch', k); }   // also aims an attack that just started
-      touch[k] = now[k]; arws[k].classList.toggle('on', now[k]);
-    }
+  // Movement touchpad: a swipe sets the running direction, which stays until the opposite swipe; a tap stops.
+  // Reversal is measured from the furthest point reached, so small wobbles do not flip direction.
+  const pad = document.getElementById('tPad'), dot = pad.querySelector('.dot'), strokes = new Map();
+  const showLatch = () => { pad.classList.toggle('goL', touch.latch < 0); pad.classList.toggle('goR', touch.latch > 0); };
+  const setLatch = d => {
+    if (d === touch.latch) return;
+    touch.latch = d; touch.left = d < 0; touch.right = d > 0; showLatch();
+    if (d) onPress('touch', d < 0 ? 'left' : 'right');   // also aims an attack that just started
+    if (navigator.vibrate && inMatch()) try { navigator.vibrate(d ? 8 : 15); } catch (_) {}
   };
-  mv.addEventListener('pointerdown', e => { e.preventDefault(); A.init(); try { mv.setPointerCapture(e.pointerId); } catch (_) {} touch.dirs.set(e.pointerId, dirAt(e)); mvUpdate(); });
-  mv.addEventListener('pointermove', e => { if (touch.dirs.has(e.pointerId)) { touch.dirs.set(e.pointerId, dirAt(e)); mvUpdate(); } });
-  const mvEnd = e => { touch.dirs.delete(e.pointerId); mvUpdate(); };
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => mv.addEventListener(t, mvEnd));
+  const moveDot = e => { const b = pad.getBoundingClientRect(); dot.style.left = (e.clientX - b.left) + 'px'; dot.style.top = (e.clientY - b.top) + 'px'; };
+  pad.addEventListener('pointerdown', e => {
+    e.preventDefault(); A.init(); try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+    strokes.set(e.pointerId, { x0: e.clientX, y0: e.clientY, t0: performance.now(), ax: e.clientX, moved: 0 });
+    pad.classList.add('touching'); moveDot(e);
+  });
+  pad.addEventListener('pointermove', e => {
+    const st = strokes.get(e.pointerId); if (!st) return;
+    moveDot(e);
+    st.moved = Math.max(st.moved, Math.hypot(e.clientX - st.x0, e.clientY - st.y0));
+    const T = Math.max(14, pad.getBoundingClientRect().width * 0.07), dx = e.clientX - st.ax;
+    if (touch.latch > 0 && dx > 0 || touch.latch < 0 && dx < 0) st.ax = e.clientX;   // keep the anchor at the furthest point
+    else if (dx > T) { setLatch(1); st.ax = e.clientX; }
+    else if (dx < -T) { setLatch(-1); st.ax = e.clientX; }
+  });
+  const padEnd = e => {
+    const st = strokes.get(e.pointerId); if (!st) return;
+    strokes.delete(e.pointerId);
+    if (e.type === 'pointerup' && st.moved < 12 && performance.now() - st.t0 < 300) setLatch(0);   // a tap stops
+    if (!strokes.size) pad.classList.remove('touching');
+  };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => pad.addEventListener(t, padEnd));
   // A = attack (hold to charge). B = down: block, drop through with A, double-tap in the air to dive.
   // JUMP acts like the Up key, so holding it while pressing A gives an uppercut. Pill = pause.
   document.querySelectorAll('#touch [data-b]').forEach(el => {

@@ -7,6 +7,7 @@ mark the same snapshots.
 
 | Version | Play | Summary |
 |---|---|---|
+| V9 | `versions/v9/index.html` | Movement touchpad (swipe to run, direction stays until you swipe back, tap to stop) |
 | V8 | `versions/v8/index.html` | Touch layout from the user's sketch (arrows, B down, A attack, wide JUMP); landscape always shows the whole arena |
 | V7 | `versions/v7/index.html` | Touch controls after play-testing: no Up on the d-pad, equal A (attack) and B (jump), pause pill at the bottom |
 | V6 | `versions/v6/index.html` | New touch controls (d-pad, A attack, B pause) and a Game Boy-style portrait layout |
@@ -15,6 +16,45 @@ mark the same snapshots.
 | V3 | `versions/v3/index.html` | Directional combat: punch, kicks, uppercut, head stomp, block priority, Sword and Super Jump |
 | V2 | `versions/v2/index.html` | 10-round Arcade mode to the Red Castle, new moveset, retro pixel look |
 | V1 | `versions/v1/index.html` | Original prototype |
+
+---
+
+## V9 — Movement touchpad
+
+### Changelog (from the user's second sketch)
+- **The ◀ ▶ buttons became one large touchpad,** like the pad on a PS5 controller. In portrait it is
+  a square on the left, as tall as the B/A row plus JUMP. B, A and JUMP stay on the right, and PAUSE
+  stays at the bottom. Landscape uses the same pad in the left column.
+- **How it works:**
+  - **Swipe right** and your mushroom keeps running right after you lift your thumb, until you
+    swipe left.
+  - **Swipe left** works the same way in the other direction.
+  - **Tap** the pad to stop.
+- **Portrait is the main mobile layout.** It's used whenever a phone is upright.
+
+### Design decisions to review (the "pro" touches)
+- **You can reverse without lifting your thumb.** Reversal is measured from the furthest point the
+  thumb reached, so it takes a deliberate swipe back, about 7% of the pad's width (at least 14 px).
+  Small wobbles don't flip direction.
+- **What counts as a tap:** a touch shorter than 0.3 s that moves less than 12 px. A long press
+  doesn't stop you, so resting your thumb on the pad is safe.
+- **Feedback:** the active side glows and its arrow lights up, a dot follows your thumb, and the pad
+  shows "SWIPE · TAP TO STOP". On Android phones there's a light buzz on each change (iPhones don't
+  allow web pages to vibrate).
+- **Pausing, a new round, or switching apps stops a run,** so nobody runs off a ledge after
+  unpausing.
+- **Attacking while running gives a kick in that direction,** the same as holding an arrow + Space on
+  a keyboard. Tap the pad to stop first if you want a punch.
+
+### Testing (headless Chromium, emulating iPhone 13 and SE in both orientations)
+- After a swipe right, the mushroom keeps moving once the thumb lifts. A swipe left reverses, and a
+  tap stops (0 px of movement afterwards).
+- One stroke going right then left switches direction. A 6 px wobble against the direction doesn't
+  flip it, and a long press doesn't stop the run.
+- A while running left gives a left kick. Pausing and resuming leaves the mushroom stopped.
+- No control overlaps another, and in landscape none covers the game.
+- Desktop regressions: the Versus suite, the single-player keyboard tests and the V4 combat checks
+  (5 / 15 / 20) pass. No JavaScript errors.
 
 ---
 
