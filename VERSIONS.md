@@ -7,12 +7,44 @@ mark the same snapshots.
 
 | Version | Play | Summary |
 |---|---|---|
+| V7 | `versions/v7/index.html` | Touch controls after play-testing: no Up on the d-pad, equal A (attack) and B (jump), pause pill at the bottom |
 | V6 | `versions/v6/index.html` | New touch controls (d-pad, A attack, B pause) and a Game Boy-style portrait layout |
 | V5 | `versions/v5/index.html` | Versus: local multiplayer for up to 4 players (keyboard halves and game controllers) |
 | V4 | `versions/v4/index.html` | Charged attacks, dive bomb, Boredom Storms and Bombs, high score and results screen |
 | V3 | `versions/v3/index.html` | Directional combat: punch, kicks, uppercut, head stomp, block priority, Sword and Super Jump |
 | V2 | `versions/v2/index.html` | 10-round Arcade mode to the Red Castle, new moveset, retro pixel look |
 | V1 | `versions/v1/index.html` | Original prototype |
+
+---
+
+## V7 — Touch controls, play-test pass
+
+### Changelog (requested after play-testing on a phone)
+- **The d-pad has no Up arm.** It now has left, right and down: down blocks, and pressed twice in
+  the air it dive-bombs.
+- **Jump has its own button.** A and B are now the same size.
+  - **A = attack**, as in V6 (tap for a quick hit, hold to charge).
+  - **B = jump** (press again in the air to double jump).
+- **Pause moved to a small "PAUSE" pill at the bottom centre**, well away from the d-pad and the A/B
+  buttons, so it's hard to hit by accident.
+  - In portrait it sits at the bottom of the console, where a Game Boy's Start button would be.
+  - In landscape it sits at the bottom middle of the screen, between the two thumbs.
+
+### Design decisions to review
+- **A stays attack, and B becomes jump.** A was already attack in V6. B stays in the classic Game Boy
+  spot, down and to the left of A.
+- **B works like the Up key.** Holding B while pressing A gives the uppercut, the same as Up + Space
+  on a keyboard. Without this, removing Up from the d-pad would have left phones with no uppercut.
+- **Touching the top of the d-pad does nothing now.** Left and right still respond across the whole
+  width of the pad.
+
+### Testing (headless Chromium, emulating iPhone 13 portrait and landscape and iPhone SE portrait)
+- The d-pad moves right and blocks with down, and touching where Up used to be does nothing.
+- B jumps, A attacks, B held + A gives an uppercut, right + A gives a right kick, and the pill
+  pauses the game.
+- A and B are the same size (94 / 77 / 96 px), and the buttons don't overlap each other or the
+  d-pad.
+- The pause pill sits 40–170 px away from the nearest button. No JavaScript errors.
 
 ---
 
