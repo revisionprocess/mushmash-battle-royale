@@ -47,6 +47,21 @@ a{color:var(--blue)}
 .card canvas{display:block;width:100%;aspect-ratio:1/1;image-rendering:pixelated;image-rendering:crisp-edges}
 .card span{display:block;font-size:clamp(12px,2.2vh,16px)}
 .card.sel{transform:translateY(-6px);box-shadow:4px 10px 0 var(--ink)}
+.slot{background:#fff;border:4px solid var(--ink);border-radius:8px;padding:4px 4px 6px;width:clamp(96px,19vh,150px);box-shadow:3px 3px 0 var(--ink);text-transform:none}
+.slot canvas{display:block;width:62%;margin:0 auto;aspect-ratio:1/1;image-rendering:pixelated;image-rendering:crisp-edges}
+.slot span{display:block;line-height:1.15}
+.slot .nm{font-size:clamp(11px,1.9vh,14px);opacity:.7}
+.slot .who{font-size:clamp(18px,3.4vh,26px);-webkit-text-stroke:1px var(--ink)}
+.slot .how{font-size:clamp(10px,1.6vh,12px);font-weight:700;min-height:2.3em}
+.slots{margin-top:8px}
+.slot.hu{transform:translateY(-6px);box-shadow:4px 10px 0 var(--ink)}
+.slot.off{background:#e6e0d4;border-style:dashed}
+.lobby .ljoin{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-weight:900;font-size:clamp(12px,2vh,15px)}
+.lsub{font-weight:700;font-size:clamp(12px,2vh,15px);text-align:center}
+.lhint{min-height:1.4em;font-weight:900;font-size:clamp(13px,2.2vh,17px);text-align:center;color:#2a6a3a}
+.lhint.warn{color:#c4322a}
+.lnote{font-size:clamp(10px,1.6vh,12px);opacity:.7;text-align:center;max-width:52ch}
+.lobby .k{display:inline-block;min-width:1.6em;padding:0 4px;margin:0 1px;border:2px solid var(--ink);border-radius:4px;background:#fff;text-align:center}
 .row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:clamp(8px,1.6vh,14px)}
 .seg{display:inline-flex;border:4px solid var(--ink);border-radius:8px;overflow:hidden;box-shadow:3px 3px 0 var(--ink)}
 .seg button{border:0;border-left:3px solid var(--ink);background:#fff;padding:6px 14px;font-size:clamp(13px,2.2vh,16px);min-height:44px}
@@ -127,6 +142,8 @@ tr.win td{background:#fff3b8}
   #tDrop{width:58px;height:58px;right:calc(30px + var(--sar));bottom:calc(116px + var(--sab))}
 }
 @media (max-height:480px){
+  .lobby{gap:4px;padding-top:8px;padding-bottom:8px} .lobby h2{font-size:20px;margin:0} .lobby .lnote,.lobby .lsub:not(.row .lsub){display:none}
+  .lobby .ljoin{font-size:11px;gap:2px 10px} .slot{width:92px;padding:2px} .slot canvas{width:44%} .slot .who{font-size:16px} .slot .how{min-height:0} .lobby .big{padding:4px 18px}
   .panel{padding:8px 18px}
   .logo{font-size:30px} .sub{font-size:12px;margin:2px 0 4px;padding:2px 12px} .label{display:none}
   .card{width:64px;padding:2px 2px 4px} .card span{font-size:12px}
@@ -160,6 +177,7 @@ tr.win td{background:#fff3b8}
     <button id="playBtn" class="big">PLAY<small>10 rounds to the Red Castle</small></button>
     <div class="row">
       <button id="quickBtn" class="btn g">Quick Battle</button>
+      <button id="vsBtn" class="btn r">Versus</button>
       <div class="seg" id="diff" role="group" aria-label="Quick Battle difficulty">
         <button data-d="easy">Easy</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button>
       </div>
@@ -170,6 +188,32 @@ tr.win td{background:#fff3b8}
       <button id="verBtn" class="btn">Versions</button>
     </div>
     <div id="rec"></div>
+  </div>
+</div>
+
+<!-- ===================== VERSUS LOBBY ===================== -->
+<div id="lobby" class="screen">
+  <div class="panel lobby">
+    <h2>Versus</h2>
+    <div class="ljoin">
+      <span><b>P1</b> <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span> + <span class="k">Space</span></span>
+      <span><b>P2</b> <span class="k">&larr;</span><span class="k">&uarr;</span><span class="k">&darr;</span><span class="k">&rarr;</span> + <span class="k">/</span></span>
+      <span><b>P3&ndash;P4</b> Controllers: stick moves, A jumps, X attacks</span>
+    </div>
+    <div class="lsub">Press your attack key to join &middot; left/right picks your mushroom &middot; down leaves</div>
+    <div id="slots" class="chars slots"></div>
+    <div id="lobbyHint" class="lhint"></div>
+    <div class="row">
+      <span class="lsub">CPU level</span>
+      <div class="seg" id="diff2" role="group" aria-label="CPU difficulty">
+        <button data-d="easy">Easy</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button>
+      </div>
+    </div>
+    <div class="row">
+      <button id="lobbyGo" class="big">FIGHT!<small>Enter or Start</small></button>
+      <button id="lobbyBack" class="btn">Back</button>
+    </div>
+    <div class="lnote">Sharing one keyboard? Some keyboards drop keys when many are held at once. Controllers avoid that.</div>
   </div>
 </div>
 
@@ -188,6 +232,7 @@ tr.win td{background:#fff3b8}
       <li>Land on someone's head for a <b>HEAD STOMP</b> &mdash; 20 damage and it can't be blocked! An uppercut stops it.</li>
       <li><span class="pu">A</span>Giant <span class="pu">B</span>Blaster <span class="pu">C</span>Sword <span class="pu">D</span>Super Jump &mdash; grab the boxes! Arrows aim them too.</li>
       <li>Knock out all three mushrooms to clear a round. Survive 10 rounds to reach the Red Castle.</li>
+      <li><b>Versus:</b> up to 4 players on one screen. P1 <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span>+<span class="k">Space</span>, P2 arrows+<span class="k">/</span>, or plug in game controllers. On your own, WASD and controllers work too.</li>
     </ul>
     <button id="howClose" class="big">GOT IT!</button>
   </div>
@@ -270,7 +315,7 @@ tr.win td{background:#fff3b8}
   </div>
 </div>
 
-<div id="spect"><span>You're out! Watch the battle&hellip;</span><button id="spRestart" class="btn y">Restart</button></div>
+<div id="spect"><span id="spectMsg">You're out! Watch the battle&hellip;</span><button id="spRestart" class="btn y">Restart</button></div>
 
 <!-- ===================== TOUCH CONTROLS ===================== -->
 <div id="touch">
@@ -291,12 +336,13 @@ tr.win td{background:#fff3b8}
 /* =====================================================================
    0. VERSION HISTORY (shown in the Versions menu)
    ===================================================================== */
-const VERSION = 'V4';
+const VERSION = 'V5';
 const VERSIONS = [
   { v: 'V1', path: 'versions/v1/index.html', notes: 'Original prototype: 4-mushroom free-for-all, 3-minute timer, white mushroom power-ups, Easy/Normal/Hard AI.' },
   { v: 'V2', path: 'versions/v2/index.html', notes: '10-round Arcade mode ending at the lava-filled Red Castle, punch-kick-stomp moveset with combos, impact freezes, mystery-box power-ups, retro pixel look, announcer, records.' },
   { v: 'V3', path: 'versions/v3/index.html', notes: 'Directional combat: punch, left/right kicks, uppercut, unblockable 20 HP head stomps, Down-always-blocks. New Sword (C) and Speed & Super Jump (D) power-ups, 4-way Blaster, comic hit words.' },
   { v: 'V4', path: 'versions/v4/index.html', notes: 'Hold-Space charged attacks (10/15), Down-Down dive bomb, Boredom Storms and Boredom Bombs from Round 2, high score and a full results screen.' },
+  { v: 'V5', path: 'versions/v5/index.html', notes: 'Versus: local multiplayer for up to 4 players on one screen. P1 plays WASD + Space, P2 plays the arrows + /, and game controllers can join. CPUs fill the empty spots, and a win tally is kept between rematches.' },
 ];
 
 /* =====================================================================
@@ -366,7 +412,16 @@ const CONFIG = {
   arcade: { rounds: 10, healBetween: 60, koHeal: 15, clearTime: 2.8 },   // koHeal: health the player regains per knockout
   lava: { damage: 12, bounce: 1350, cooldown: 0.5 },
   match: { duration: 180, readyTime: 1.2, roundCardTime: 1.6, finalCardTime: 2.8, suddenDeathHealth: 10, suddenDeathTime: 30 },
-  controls: { buffer: 0.22 },
+  controls: {
+    buffer: 0.22,
+    // Versus keyboard halves. These are physical key positions (KeyboardEvent.code), so they work on any keyboard layout.
+    // P2 attacks with / rather than Cmd: Cmd+W/Cmd+Q close the tab or browser, and macOS hides key releases while Cmd is held.
+    keysets: {
+      wasd:   { KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down', Space: 'atk' },
+      arrows: { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Slash: 'atk' },
+    },
+    padDeadzone: 0.5,   // how far a controller stick must tilt to count as a direction
+  },
   // Round-by-round AI. think = seconds between decisions (reaction time). Other values are 0-1 chances/weights.
   // focus = how willing opponents are to gang up on the player. nav = platform-navigation skill.
   // kick / upper = how often a close-range attack is a directional kick / uppercut (the rest are punches).
@@ -532,6 +587,8 @@ const sfx = {
   lava()    { A.noise(0.4, 0.2, 4000, 0, 'highpass'); A.tone(500, 150, 0.3, 'sawtooth', 0.05); },
   land()    { A.noise(0.06, 0.06, 400); },
   click()   { A.tone(660, 0, 0.05, 'square', 0.05); },
+  join()    { A.tone(440, 880, 0.12, 'square', 0.07); A.tone(660, 1320, 0.14, 'square', 0.05, 0.09); },
+  leave()   { A.tone(520, 260, 0.16, 'triangle', 0.08); },
   heal()    { [523, 784, 1047].forEach((f, i) => A.tone(f, f * 1.02, 0.15, 'triangle', 0.08, i * 0.08)); },
   roundCard() { A.tone(220, 440, 0.25, 'square', 0.07); A.noise(0.3, 0.12, 2000); },
   finalIntro() { A.tone(55, 50, 1.6, 'sawtooth', 0.12); A.tone(58, 52, 1.6, 'sawtooth', 0.1); A.noise(1.2, 0.2, 200, 0.1, 'lowpass'); A.tone(110, 82, 1.2, 'square', 0.05, 0.6); },
@@ -551,54 +608,107 @@ const HIT_SFX = { 'KAPOW!': () => sfx.kapow(), 'CRASH!': () => { sfx.boom(); sfx
 const keys = Object.create(null);
 const touch = { left: false, right: false, block: false, pads: new Map(), btns: new Map() };
 let touchMode = false;
-const GAME_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space']);
-function human() { return game.fighters.find(f => f.isHuman); }
+const KEYSETS = CONFIG.controls.keysets;
+const GAME_KEYS = new Set(Object.values(KEYSETS).flatMap(Object.keys));
+// Input sets: 'wasd' and 'arrows' (the two keyboard halves), 'touch', and 'pad0'-'pad3' (game controllers).
+// A human fighter's f.input names what drives it: 'solo' in Arcade/Quick Battle (every set at once, so arrows + Space,
+// WASD, touch and controllers all work), or exactly one set in Versus.
+const PADS = ['pad0', 'pad1', 'pad2', 'pad3'];
+const INPUT_SETS = { solo: ['wasd', 'arrows', 'touch', ...PADS], wasd: ['wasd', 'touch'], arrows: ['arrows'], pad0: ['pad0'], pad1: ['pad1'], pad2: ['pad2'], pad3: ['pad3'] };
+const INPUT_LABEL = { wasd: 'WASD + Space', arrows: 'Arrows + /', pad0: 'Controller 1', pad1: 'Controller 2', pad2: 'Controller 3', pad3: 'Controller 4' };
+const padState = PADS.map(() => ({ connected: false, held: {}, prev: {} }));
+const humans = () => game.fighters.filter(f => f.isHuman);
+function human() { return humans()[0]; }
 const inMatch = () => ['intro', 'playing', 'roundClear', 'ending'].includes(game.state);
-function bufferJump() { const h = human(); if (h && inMatch()) h.ctrl.jumpBuf = CONFIG.controls.buffer; }
-let lastHoriz = 0;   // most recently pressed horizontal arrow: -1 left, 1 right
-const upHeld = () => !!(keys.ArrowUp || [...touch.btns.values()].includes('jump'));
-function horizHeld() {
-  const l = !!(keys.ArrowLeft || touch.left), r = !!(keys.ArrowRight || touch.right);
-  return l && r ? (lastHoriz || 1) : l ? -1 : r ? 1 : 0;
+function setHeld(set, action) {
+  const ks = KEYSETS[set];
+  if (ks) { for (const code in ks) if (ks[code] === action && keys[code]) return true; return false; }
+  if (set === 'touch') {
+    const b = [...touch.btns.values()];
+    return action === 'left' ? touch.left : action === 'right' ? touch.right : action === 'down' ? touch.block : action === 'up' ? b.includes('jump') : action === 'atk' ? b.includes('atk') : false;
+  }
+  const pad = padState[PADS.indexOf(set)]; return !!(pad && pad.held[action]);
 }
-// Direction is read the moment Space is pressed: Up beats Left/Right, Left/Right beat a plain punch.
-function attackDir() { return upHeld() ? 'up' : ({ '-1': 'left', '1': 'right' })[horizHeld()] || null; }
-function bufferAttack() { const h = human(); if (h && inMatch()) { h.ctrl.atkBuf = CONFIG.controls.buffer; h.ctrl.atkDir = attackDir(); h.ctrl.armCharge = true; } }
-function pressDown() { const h = human(); if (h && inMatch() && !game.autopilot) h.downPress(); }   // each distinct Down press (never key-repeat)
-function lateDirection(dir) { const h = human(); if (h && inMatch()) h.lateDir(dir); }   // arrow pressed a hair after Space
-function bufferDrop() { const h = human(); if (h && inMatch()) h.ctrl.dropBuf = CONFIG.controls.buffer; }
+const held = (f, action) => (INPUT_SETS[f.input] || []).some(s => setHeld(s, action));
+function horizHeld(f) {
+  const l = held(f, 'left'), r = held(f, 'right');
+  return l && r ? (f.ctrl.lastHoriz || 1) : l ? -1 : r ? 1 : 0;   // both held: the most recently pressed one wins
+}
+// Direction is read the moment attack is pressed: Up beats Left/Right, Left/Right beat a plain punch.
+function attackDir(f) { return held(f, 'up') ? 'up' : ({ '-1': 'left', '1': 'right' })[horizHeld(f)] || null; }
+// One press on one input set goes to every human fighter that set drives.
+function onPress(set, action) {
+  if (!inMatch()) return;
+  const B = CONFIG.controls.buffer;
+  for (const f of humans()) {
+    if (!(INPUT_SETS[f.input] || []).includes(set)) continue;
+    const c = f.ctrl;
+    if (action === 'left' || action === 'right') { c.lastHoriz = action === 'left' ? -1 : 1; f.lateDir(action); }   // a hair after attack: kick that way
+    else if (action === 'up') { c.jumpBuf = B; f.lateDir('up'); }      // Up jumps (and turns a just-started punch into an uppercut)
+    else if (action === 'jump') c.jumpBuf = B;                       // controller jump button: jumps without aiming
+    else if (action === 'down') { if (!game.autopilot) f.downPress(); } // each distinct Down press (never key-repeat)
+    else if (action === 'atk') { c.atkBuf = B; c.atkDir = attackDir(f); c.armCharge = true; }
+    else if (action === 'drop') c.dropBuf = B;
+  }
+}
+// Game controllers (standard mapping): stick or d-pad moves, A/Y jump, X/B attack, shoulders or Down block, Start pauses.
+function pollPads() {
+  const list = navigator.getGamepads ? navigator.getGamepads() : [], dz = CONFIG.controls.padDeadzone;
+  PADS.forEach((id, i) => {
+    const g = list && list[i], p = padState[i];
+    p.connected = !!(g && g.connected); p.prev = p.held;
+    if (!p.connected) { p.held = {}; return; }
+    const b = n => !!(g.buttons[n] && g.buttons[n].pressed), ax = g.axes[0] || 0, ay = g.axes[1] || 0;
+    p.held = {
+      left: ax < -dz || b(14), right: ax > dz || b(15), up: ay < -dz - 0.1 || b(12),
+      down: ay > dz + 0.1 || b(13) || b(4) || b(5) || b(6) || b(7),
+      jump: b(0) || b(3), atk: b(1) || b(2), start: b(9),
+    };
+    for (const a in p.held) if (p.held[a] && !p.prev[a]) padPress(id, a);
+  });
+}
+function padPress(id, a) {
+  A.init();
+  const st = game.state;
+  if (a === 'start' && (inMatch() || st === 'paused')) { if (st === 'paused') resumeGame(); else pauseGame(); return; }
+  if (st === 'lobby') { lobbyInput(id, a); return; }
+  if (inMatch()) { onPress(id, a); return; }
+  if (a !== 'jump' && a !== 'start') return;
+  // menus: A or Start presses the obvious button
+  if (modalOpen()) closeModals();
+  else if (st === 'paused') resumeGame();
+  else if (st === 'victory' || st === 'gameover' || st === 'champion') restartSameMode();
+  else if (st === 'menu') { const el = document.activeElement; (el && el.tagName === 'BUTTON' && el.closest('#menu') ? el : ui.play).click(); }
+}
 const modalOpen = () => ui.how.classList.contains('show') || ui.vers.classList.contains('show');
 function closeModals() { ui.how.classList.remove('show'); ui.vers.classList.remove('show'); if (game.state === 'menu') ui.play.focus({ preventScroll: true }); }
 
 addEventListener('keydown', e => {
   A.init();
   const code = e.code, st = game.state;
-  if (GAME_KEYS.has(code) && (inMatch() || code !== 'Space')) e.preventDefault();
+  if (GAME_KEYS.has(code) && (inMatch() || st === 'lobby' || code !== 'Space')) e.preventDefault();
   if (code === 'Escape') {
-    if (inMatch()) pauseGame(); else if (st === 'paused') resumeGame(); else if (modalOpen()) closeModals();
+    if (inMatch()) pauseGame(); else if (st === 'paused') resumeGame(); else if (modalOpen()) closeModals(); else if (st === 'lobby') toMenu();
     return;
   }
   if (code === 'Enter') {
     if (modalOpen()) { e.preventDefault(); closeModals(); return; }
+    if (st === 'lobby') { e.preventDefault(); const a = document.activeElement; if (a && a.tagName === 'BUTTON' && a.closest('#lobby') && a.id !== 'lobbyGo') a.click(); else lobbyStart(); return; }
     if (st === 'menu') { e.preventDefault(); const a = document.activeElement; if (a && a.tagName === 'BUTTON' && a !== ui.play) a.click(); else startArcade(); return; }
     if (st === 'victory' || st === 'gameover' || st === 'champion') { e.preventDefault(); restartSameMode(); return; }
     if (st === 'paused') { e.preventDefault(); const a = document.activeElement; if (a && a.tagName === 'BUTTON' && a.closest('#pause')) a.click(); else resumeGame(); return; }
-    if (st === 'playing' && game.mode === 'classic' && !human()?.alive) { e.preventDefault(); restartSameMode(); return; }
+    if (st === 'playing' && game.mode !== 'arcade' && !humans().some(f => f.alive)) { e.preventDefault(); restartSameMode(); return; }
     return;
   }
   if (st === 'menu' && !modalOpen()) {
     if (code === 'ArrowLeft' || code === 'ArrowRight') { const i = ORDER.indexOf(game.playerColor); selectChar(ORDER[(i + (code === 'ArrowLeft' ? 3 : 1)) % 4]); return; }
     if (code === 'ArrowUp' || code === 'ArrowDown') { const d = ['easy', 'normal', 'hard'], i = d.indexOf(game.difficulty); selectDiff(d[clamp(i + (code === 'ArrowUp' ? -1 : 1), 0, 2)]); return; }
   }
+  if (st === 'lobby' && !modalOpen()) { if (!e.repeat) for (const set in KEYSETS) { const a = KEYSETS[set][code]; if (a) lobbyInput(set, a); } return; }
   if (!GAME_KEYS.has(code)) return;
   if (!e.repeat) {
-    if (code === 'ArrowLeft') lastHoriz = -1;
-    if (code === 'ArrowRight') lastHoriz = 1;
     keys[code] = true;
-    if (code === 'ArrowUp') { bufferJump(); lateDirection('up'); }
-    if (code === 'ArrowDown') pressDown();
-    if (code === 'ArrowLeft' || code === 'ArrowRight') lateDirection(code === 'ArrowLeft' ? 'left' : 'right');
-    if (code === 'Space') bufferAttack();
+    for (const set in KEYSETS) { const a = KEYSETS[set][code]; if (a) onPress(set, a); }
   }
   keys[code] = true;
 });
@@ -616,17 +726,17 @@ document.addEventListener('touchmove', e => { if (!e.target.closest('.screen')) 
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 function readHuman(f) {
-  const c = f.ctrl, hz = horizHeld();
-  c.left = hz < 0; c.right = hz > 0;   // both held: the most recently pressed one wins
-  c.up = upHeld();
-  c.down = c.block = !!(keys.ArrowDown || touch.block);
-  c.spaceHeld = !!(keys.Space || [...touch.btns.values()].includes('atk'));
+  const c = f.ctrl, hz = horizHeld(f);
+  c.left = hz < 0; c.right = hz > 0;
+  c.up = held(f, 'up');
+  c.down = c.block = held(f, 'down');
+  c.spaceHeld = held(f, 'atk');
 }
 function setupTouch() {
   const pad = document.getElementById('tPad'), sides = pad.querySelectorAll('.side');
   const padUpdate = () => {
     let l = false, r = false; for (const d of touch.pads.values()) { if (d < 0) l = true; else r = true; }
-    if (l && !touch.left) { lastHoriz = -1; lateDirection('left'); } if (r && !touch.right) { lastHoriz = 1; lateDirection('right'); }
+    if (l && !touch.left) onPress('touch', 'left'); if (r && !touch.right) onPress('touch', 'right');
     touch.left = l; touch.right = r; sides[0].classList.toggle('on', l); sides[1].classList.toggle('on', r);
   };
   const padDir = e => { const b = pad.getBoundingClientRect(); return e.clientX < b.left + b.width / 2 ? -1 : 1; };
@@ -639,9 +749,9 @@ function setupTouch() {
     const upd = () => { const on = [...touch.btns.values()].includes(b); el.classList.toggle('on', on); if (b === 'block') touch.block = on; };
     el.addEventListener('pointerdown', e => {
       e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (_) {}
-      if (b === 'block' && ![...touch.btns.values()].includes('block')) pressDown();
+      if (b === 'block' && ![...touch.btns.values()].includes('block')) onPress('touch', 'down');
       touch.btns.set(e.pointerId, b); upd();
-      if (b === 'jump') { bufferJump(); lateDirection('up'); } else if (b === 'atk') bufferAttack(); else if (b === 'drop') bufferDrop();
+      if (b === 'jump' || b === 'atk' || b === 'drop') onPress('touch', b === 'jump' ? 'up' : b);
     });
     const end = e => { if (touch.btns.get(e.pointerId) === b) touch.btns.delete(e.pointerId); upd(); };
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => el.addEventListener(t, end));
@@ -926,6 +1036,7 @@ function drawBox(ctx, x, y, s, letter, color, tilt) {
 class Fighter {
   constructor(colorKey, start, isHuman) {
     this.colorKey = colorKey; this.col = CONFIG.characters[colorKey]; this.isHuman = isHuman;
+    this.input = 'solo'; this.pnum = 1;   // Versus sets these from the lobby
     this.health = this.shownHealth = this.ghostHealth = CONFIG.fighter.health;
     this.ctrl = { left: false, right: false, up: false, down: false, block: false, jumpBuf: 0, atkBuf: 0, atkDir: null, dropBuf: 0, spaceHeld: false, armCharge: false };
     this.stats = { dmg: 0, kos: 0, stomps: 0, dives: 0, charged: 0 }; this.hitSet = new Set(); this.place = 0; this.anim = Math.random() * 5;
@@ -1080,7 +1191,7 @@ class Fighter {
       } else {
         const lvl = this.chargeLevelFor(this.chargeT);
         this.cancelCharge();
-        if (lvl > 0) { if (this.attackT > 0) { this.attackT = 0; this.move = null; } this.startAttack(this.ai ? this.ai.chargeDir : attackDir(), lvl); }
+        if (lvl > 0) { if (this.attackT > 0) { this.attackT = 0; this.move = null; } this.startAttack(this.ai ? this.ai.chargeDir : attackDir(this), lvl); }
       }
     }
 
@@ -1879,6 +1990,7 @@ const game = {
   records: Object.assign({ bestRound: 0, bestKOs: 0, clears: 0, fastest: 0, bestScore: 0 }, store.get('records', {})),
   score: 0, prevBestScore: 0, newHigh: false,
   autopilot: false,   // testing aid: lets the AI drive the player's mushroom
+  tally: {},          // Versus wins this session, by tag (P1, P2, ... CPU)
   onElimination(f) {
     if (this.state !== 'playing') return;
     const alive = this.fighters.filter(o => o.alive);
@@ -1889,12 +2001,15 @@ const game = {
       return;
     }
     if (alive.length <= 1) this.endClassic(alive[0] || null);
-    else if (f.isHuman) ui.spect.classList.add('show');
+    else if (f.isHuman) showSpect();
+    if (this.mode === 'versus' && f.isHuman && this.state === 'playing') A.say('Player ' + f.pnum + ' is out!', 0.75, 1);
   },
   endClassic(winner) {
     this.state = 'ending'; this.winner = winner; this.endT = 2.4; this.slowT = 0.9;
     if (winner) { winner.victory = true; winner.place = 1; winner.blocking = false; }
-    this.banner = { text: winner ? (winner.isHuman ? 'YOU WIN!' : winner.col.name.toUpperCase() + ' WINS!') : "IT'S A DRAW!", t: 0, col: winner ? winner.col.cap : '#fff' };
+    const vs = this.mode === 'versus';
+    this.banner = { text: winner ? (winner.isHuman ? (vs ? 'P' + winner.pnum + ' WINS!' : 'YOU WIN!') : winner.col.name.toUpperCase() + ' WINS!') : "IT'S A DRAW!", t: 0, col: winner ? winner.col.cap : '#fff' };
+    if (vs && winner) { const k = tagOf(winner); this.tally[k] = (this.tally[k] || 0) + 1; A.say((winner.isHuman ? 'Player ' + winner.pnum : winner.col.name) + ' wins!', 0.9, 1); }
     ui.spect.classList.remove('show'); syncTouchUI();
     setTimeout(() => sfx.victory(), 400); confetti();
   },
@@ -1906,11 +2021,18 @@ function setTheme(name) {
   getLayers(name);
 }
 function setupRound() {
-  const arcade = game.mode === 'arcade', final = arcade && game.round === CONFIG.arcade.rounds;
+  const arcade = game.mode === 'arcade', final = arcade && game.round === CONFIG.arcade.rounds, versus = game.mode === 'versus';
   setTheme(final ? 'castle' : 'forest');
   game.aiParams = arcade ? CONFIG.rounds[game.round - 1] : CONFIG.rounds[CONFIG.classicDifficulty[game.difficulty] ?? 1];
   const starts = game.lava ? CONFIG.arena.lavaStarts : CONFIG.arena.starts;
-  game.fighters = ORDER.map((k, i) => {
+  if (versus) {   // everyone in the lobby, spread across the start spots
+    const ks = ORDER.filter(k => lobby.slots[k] !== 'off'), spots = { 2: [0, 3], 3: [0, 1, 3] }[ks.length] || [0, 1, 2, 3];
+    game.fighters = ks.map((k, i) => {
+      const hu = isHumanSlot(k), f = new Fighter(k, starts[spots[i]], hu);
+      if (hu) { f.input = lobby.slots[k]; f.pnum = lobby.pnum[k]; }
+      return f;
+    });
+  } else game.fighters = ORDER.map((k, i) => {
     if (k === game.playerColor && game.player) { game.player.reset(starts[i]); return game.player; }
     const f = new Fighter(k, starts[i], k === game.playerColor);
     if (f.isHuman) game.player = f;
@@ -1937,6 +2059,80 @@ function newRun(mode) {
 const startArcade = () => newRun('arcade');
 const startClassic = () => newRun('classic');
 const restartSameMode = () => newRun(game.mode);
+// Spectator bar: only once every human is out (in Versus the others are still playing)
+function showSpect() {
+  if (humans().some(h => h.alive)) return;
+  $('spectMsg').textContent = game.mode === 'versus' ? (humans().length > 1 ? 'Everyone is out!' : "You're out!") + ' Watch the CPUs\u2026' : "You're out! Watch the battle\u2026";
+  ui.spect.classList.add('show');
+}
+// tag shown next to a mushroom's name: YOU (single player), P1-P4 or CPU (Versus)
+function tagOf(f) { return game.mode === 'versus' ? (f.isHuman ? 'P' + f.pnum : 'CPU') : f.isHuman ? 'YOU' : ''; }
+
+/* ---------- Versus lobby: press your attack key to join ---------- */
+const lobby = { slots: { red: 'cpu', yellow: 'cpu', blue: 'cpu', green: 'cpu' }, pnum: {}, hint: '', hintT: 0, pop: {} };
+const isHumanSlot = k => !!INPUT_SETS[lobby.slots[k]];
+const lobbyOwner = input => ORDER.find(k => lobby.slots[k] === input);
+function openLobby() {
+  A.init(); hideAll(); ui.spect.classList.remove('show');
+  if ('speechSynthesis' in window) try { speechSynthesis.cancel(); } catch (e) {}
+  if (game.mode !== 'versus') game.tally = {};
+  setTheme('forest'); game.player = null; game.mode = 'versus';
+  game.fighters = ORDER.map((k, i) => new Fighter(k, CONFIG.arena.starts[i], false)); game.ais = [];
+  game.powerups = []; game.projectiles = []; game.particles = []; game.ambient = []; game.hazards = []; game.banner = null;
+  game.state = 'lobby'; clearInputs(); ui.lobby.classList.add('show'); renderLobby(); syncTouchUI();
+  $('lobbyGo').focus({ preventScroll: true });
+}
+function lobbyHint(t) { lobby.hint = t; renderLobby(); }
+function lobbyJoin(input) {
+  if (lobbyOwner(input)) return;
+  const k = ORDER.find(x => lobby.slots[x] === 'cpu') || ORDER.find(x => !isHumanSlot(x));
+  if (!k) { lobbyHint('All four mushrooms are taken!'); return; }
+  const used = ORDER.filter(isHumanSlot).map(x => lobby.pnum[x]); let n = 1; while (used.includes(n)) n++;
+  lobby.slots[k] = input; lobby.pnum[k] = n; lobby.pop[k] = performance.now(); game.tally = {};
+  sfx.join(); A.say('Player ' + n, 0.9, 1.1); lobbyHint('');
+}
+function lobbyLeave(input) {
+  const k = lobbyOwner(input); if (!k) return;
+  lobby.slots[k] = 'cpu'; delete lobby.pnum[k]; game.tally = {}; sfx.leave(); lobbyHint('');
+}
+function lobbyMove(input, dir) {   // swap to the next mushroom no other player has
+  const k = lobbyOwner(input); if (!k) return;
+  const i = ORDER.indexOf(k);
+  for (let s = 1; s < 4; s++) {
+    const t = ORDER[(i + dir * s + 8) % 4];
+    if (!isHumanSlot(t)) { lobby.slots[k] = lobby.slots[t]; lobby.slots[t] = input; lobby.pnum[t] = lobby.pnum[k]; delete lobby.pnum[k]; lobby.pop[t] = performance.now(); game.tally = {}; sfx.click(); renderLobby(); return; }
+  }
+}
+function lobbyToggle(k) {   // click an empty or CPU spot: CPU <-> empty
+  if (isHumanSlot(k)) return;
+  lobby.slots[k] = lobby.slots[k] === 'cpu' ? 'off' : 'cpu'; game.tally = {}; sfx.click(); lobbyHint('');
+}
+function lobbyInput(input, a) {
+  const mine = lobbyOwner(input);
+  if (a === 'start') { if (mine) lobbyStart(); else lobbyJoin(input); return; }
+  if (!mine) { if (a === 'atk' || a === 'jump') lobbyJoin(input); return; }
+  if (a === 'left' || a === 'right') lobbyMove(input, a === 'left' ? -1 : 1);
+  else if (a === 'down') lobbyLeave(input);
+  else if (a === 'atk' || a === 'jump') { lobby.pop[mine] = performance.now(); sfx.click(); }
+}
+function lobbyStart() {
+  const hs = ORDER.filter(isHumanSlot).length, total = ORDER.filter(k => lobby.slots[k] !== 'off').length;
+  if (!hs) { lobbyHint('Join first: press Space (WASD player), / (arrows player) or A on a controller.'); sfx.leave(); return; }
+  if (total < 2) { lobbyHint('You need someone to fight! Click an empty spot to add a CPU.'); sfx.leave(); return; }
+  ui.lobby.classList.remove('show'); newRun('versus');
+}
+function renderLobby() {
+  const pads = padState.filter(p => p.connected).length;
+  $('slots').innerHTML = ORDER.map(k => {
+    const v = lobby.slots[k], hu = isHumanSlot(k), col = CONFIG.characters[k];
+    const who = hu ? 'P' + lobby.pnum[k] : v === 'cpu' ? 'CPU' : 'Empty';
+    const how = hu ? INPUT_LABEL[v] : v === 'cpu' ? 'Click to remove' : 'Click to add a CPU';
+    return `<button class="slot ${hu ? 'hu' : v}" data-c="${k}" style="${hu ? 'background:' + col.spot : ''}" aria-label="${col.name}: ${who}"><canvas width="64" height="64"></canvas><span class="nm">${col.name}</span><span class="who" style="${hu ? 'color:' + col.cap : ''}">${who}</span><span class="how">${how}</span></button>`;
+  }).join('');
+  $('slots').querySelectorAll('.slot').forEach(b => b.addEventListener('click', () => lobbyToggle(b.dataset.c)));
+  $('lobbyHint').textContent = lobby.hint || (pads ? `${pads} controller${pads > 1 ? 's' : ''} connected. ` : '') + (ORDER.some(isHumanSlot) ? 'Ready? Press Enter (or Start) to fight!' : 'Press your attack key to join!');
+  $('lobbyHint').classList.toggle('warn', !!lobby.hint);
+}
 function roundCleared() {
   game.state = 'roundClear'; game.clearT = 0; game.healed = false; game.slowT = 0.8;
   const h = game.player; h.victory = true; h.blocking = false;
@@ -1969,7 +2165,7 @@ function timeUp() {   // Quick Battle only
   if (game.suddenDeath) { game.endClassic(null); return; }
   game.suddenDeath = true; game.clock = CONFIG.match.suddenDeathTime;
   for (const f of alive) {
-    if (!tied.includes(f)) { f.alive = false; f.elimT = 0; f.vy = -300; f.vx = 0; f.place = tied.length + 1; if (f.isHuman) ui.spect.classList.add('show'); }
+    if (!tied.includes(f)) { f.alive = false; f.elimT = 0; f.vy = -300; f.vx = 0; f.place = tied.length + 1; if (f.isHuman) showSpect(); }
     else { f.health = CONFIG.match.suddenDeathHealth; f.ghostHealth = f.shownHealth = f.health; f.power = null; }
   }
   game.banner = { text: 'SUDDEN DEATH!', t: 0, col: '#ff5a4d' }; sfx.go();
@@ -2000,7 +2196,7 @@ function update(dt) {
     }
   } else if (st === 'playing') {
     game.elapsed += dt;
-    if (game.mode === 'classic') { game.clock -= dt; if (game.clock <= 0) timeUp(); }
+    if (game.mode !== 'arcade') { game.clock -= dt; if (game.clock <= 0) timeUp(); }
   } else if (st === 'roundClear') {
     game.clearT += dt;
     if (!game.healed && game.clearT > 1.1 && game.round < CONFIG.arcade.rounds) {
@@ -2021,7 +2217,7 @@ function update(dt) {
   }
   if (game.banner) { game.banner.t += dt; if (game.banner.t > 1.4 && game.state === 'playing') game.banner = null; }
 
-  const h = human(); if (h && !game.autopilot) readHuman(h);
+  if (!game.autopilot) for (const h of humans()) readHuman(h);
   for (const ai of game.ais) ai.update(dt);
   for (const f of game.fighters) f.update(dt);
   const fs = game.fighters;
@@ -2106,7 +2302,7 @@ function drawFighter(c, f) {
     const y = f.y - f.h - 34 - (f.charging ? 16 : 0) - Math.sin(game.time * 5) * 4;
     c.save(); c.fillStyle = f.col.cap; c.strokeStyle = OUT; c.lineWidth = 4;
     c.beginPath(); c.moveTo(f.x - 12, y); c.lineTo(f.x + 12, y); c.lineTo(f.x, y + 14); c.closePath(); c.fill(); c.stroke();
-    txt(c, 'P1', f.x, y - 15, 22, '#fff', 'center', 6); c.restore();
+    txt(c, 'P' + f.pnum, f.x, y - 15, 22, '#fff', 'center', 6); c.restore();
   }
 }
 function poseFor(f) {
@@ -2220,8 +2416,8 @@ function drawWorld(c) {
 
 const HUD_X = [20, 360, 840, 1180], PANEL_W = 330, PAUSE_BTN = { x: 1553, y: 51, r: 27 };
 function drawHUD(c) {
-  game.fighters.forEach((f, i) => {
-    const x = HUD_X[i], y = 12, out = !f.alive;
+  game.fighters.forEach(f => {
+    const x = HUD_X[ORDER.indexOf(f.colorKey)], y = 12, out = !f.alive;
     c.save(); if (out) c.globalAlpha = 0.6;
     c.fillStyle = OUT; c.fillRect(x + 5, y + 5, PANEL_W, 76);
     c.fillStyle = out ? '#d8d2c6' : '#fff6e4'; c.strokeStyle = OUT; c.lineWidth = 4;
@@ -2230,7 +2426,8 @@ function drawHUD(c) {
     const pp = basePose(); if (out) { pp.eyes = 'dizzy'; pp.mouth = 'o'; } else if (f.hitstun > 0) { pp.eyes = 'hurt'; pp.mouth = 'frown'; } else if (f.power?.type === 'A') pp.brows = true;
     c.save(); c.beginPath(); c.rect(x + 8, y + 8, 60, 60); c.clip(); drawMush(c, x + 38, y + 81, 0.9, f.colorKey, pp); c.restore();
     c.lineWidth = 3; c.strokeRect(x + 8, y + 8, 60, 60);
-    txt(c, f.col.name.toUpperCase() + (f.isHuman ? ' (YOU)' : ''), x + 78, y + 22, 19, f.isHuman ? f.col.cap : '#ffffff', 'left', 5);
+    const tg = tagOf(f);
+    txt(c, f.col.name.toUpperCase() + (game.mode === 'versus' ? ' \u00b7 ' + tg : tg ? ' (YOU)' : ''), x + 78, y + 22, 19, f.isHuman ? f.col.cap : '#ffffff', 'left', 5);
     const bx = x + 78, by = y + 38, bw = 196, bh = 26, max = CONFIG.fighter.health;
     c.fillStyle = '#4a3a33'; c.fillRect(bx, by, bw, bh);
     if (f.ghostHealth > 0) { c.fillStyle = '#fff'; c.fillRect(bx, by, bw * clamp(f.ghostHealth / max, 0, 1), bh); }
@@ -2314,7 +2511,7 @@ function render() {
   ctx.drawImage(lo, Math.round(view.ox * d), Math.round(view.oy * d), Math.round(W * view.s * d), Math.round(H * view.s * d));
   ctx.imageSmoothingEnabled = true;
   ctx.setTransform(d * view.s, 0, 0, d * view.s, d * view.ox, d * view.oy);
-  if (game.state !== 'menu') { drawHUD(ctx); drawCenterText(ctx); }
+  if (game.state !== 'menu' && game.state !== 'lobby') { drawHUD(ctx); drawCenterText(ctx); }
 }
 
 /* =====================================================================
@@ -2322,11 +2519,11 @@ function render() {
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const ui = {
-  menu: $('menu'), how: $('how'), vers: $('vers'), pause: $('pause'), victory: $('victory'), over: $('over'), champ: $('champ'),
+  menu: $('menu'), lobby: $('lobby'), how: $('how'), vers: $('vers'), pause: $('pause'), victory: $('victory'), over: $('over'), champ: $('champ'),
   spect: $('spect'), touch: $('touch'), play: $('playBtn'), resume: $('resumeBtn'), chars: $('chars'), diff: $('diff'),
   snd: [$('sndBtn'), $('pSndBtn')], winCv: $('winCv'), champCv: $('champCv'), cards: [],
 };
-function hideAll() { for (const s of [ui.menu, ui.how, ui.vers, ui.pause, ui.victory, ui.over, ui.champ]) s.classList.remove('show'); }
+function hideAll() { for (const s of [ui.menu, ui.lobby, ui.how, ui.vers, ui.pause, ui.victory, ui.over, ui.champ]) s.classList.remove('show'); }
 ui.chars.innerHTML = ORDER.map(k => `<button class="card" data-c="${k}" aria-label="${CONFIG.characters[k].name}"><canvas width="64" height="64"></canvas><span>${CONFIG.characters[k].name}</span></button>`).join('');
 ui.cards = [...ui.chars.querySelectorAll('.card')];
 function selectChar(k) {
@@ -2336,7 +2533,7 @@ function selectChar(k) {
 }
 function selectDiff(d) {
   game.difficulty = d; store.set('difficulty', d);
-  ui.diff.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.d === d); b.setAttribute('aria-pressed', b.dataset.d === d); });
+  document.querySelectorAll('#diff button, #diff2 button').forEach(b => { b.classList.toggle('on', b.dataset.d === d); b.setAttribute('aria-pressed', b.dataset.d === d); });
   sfx.click();
 }
 function setSound(on) {
@@ -2351,7 +2548,7 @@ function updateRecordsLine() {
 const verPrefix = /\/versions\/v\d+\//i.test(location.pathname) ? '../../' : '';
 $('verList').innerHTML = VERSIONS.slice().reverse().map(v => `<li><b>${v.v}${v.v === VERSION ? ' (this version)' : ''}</b> &mdash; <a href="${verPrefix}${v.path}" target="_self">Play ${v.v}</a><p>${v.notes}</p></li>`).join('');
 ui.cards.forEach(b => b.addEventListener('click', () => { selectChar(b.dataset.c); ui.play.focus({ preventScroll: true }); }));
-ui.diff.querySelectorAll('button').forEach(b => b.addEventListener('click', () => selectDiff(b.dataset.d)));
+document.querySelectorAll('#diff button, #diff2 button').forEach(b => b.addEventListener('click', () => selectDiff(b.dataset.d)));
 ui.play.addEventListener('click', startArcade);
 $('quickBtn').addEventListener('click', startClassic);
 $('howBtn').addEventListener('click', () => { ui.how.classList.add('show'); $('howClose').focus({ preventScroll: true }); });
@@ -2362,8 +2559,11 @@ ui.snd.forEach(b => b.addEventListener('click', () => setSound(!game.sound)));
 ui.resume.addEventListener('click', resumeGame);
 $('restartBtn').addEventListener('click', restartSameMode);
 $('pMenuBtn').addEventListener('click', toMenu);
-$('againBtn').addEventListener('click', startClassic);
-$('charBtn').addEventListener('click', toMenu);
+$('againBtn').addEventListener('click', restartSameMode);
+$('charBtn').addEventListener('click', () => game.mode === 'versus' ? openLobby() : toMenu());
+$('vsBtn').addEventListener('click', openLobby);
+$('lobbyGo').addEventListener('click', lobbyStart);
+$('lobbyBack').addEventListener('click', toMenu);
 $('vMenuBtn').addEventListener('click', toMenu);
 $('spRestart').addEventListener('click', restartSameMode);
 $('overRetry').addEventListener('click', startArcade);
@@ -2379,12 +2579,15 @@ function showVictory() {   // Quick Battle result
   game.state = 'victory';
   const w = game.winner, h = human();
   ui.winCv.dataset.c = w ? w.colorKey : '';
-  $('winTitle').textContent = !w ? "It's a draw!" : w.isHuman ? 'YOU WIN!' : `${w.col.name} wins!`;
+  const vs = game.mode === 'versus';
+  $('winTitle').textContent = !w ? "It's a draw!" : w.isHuman ? (vs ? `P${w.pnum} wins!` : 'YOU WIN!') : `${w.col.name} wins!`;
   $('winTitle').style.color = w ? w.col.cap : '#fff';
-  $('winSub').textContent = !w ? 'Nobody could break the tie.' : w.isHuman ? 'You are the last mushroom standing!' : (h && !h.alive ? 'Good try! Play again to get them back.' : 'So close! Try again?');
+  $('winSub').textContent = !w ? 'Nobody could break the tie.' : vs ? `${w.col.name} is the last mushroom standing!` : w.isHuman ? 'You are the last mushroom standing!' : (h && !h.alive ? 'Good try! Play again to get them back.' : 'So close! Try again?');
   const rows = [...game.fighters].sort((a, b) => (a.place || 9) - (b.place || 9) || b.stats.dmg - a.stats.dmg);
-  $('stats').innerHTML = rows.map(f => `<tr class="${f === w ? 'win' : ''}"><td><span class="dot" style="background:${f.col.cap}"></span>${f.col.name}${f.isHuman ? ' (you)' : ''}</td><td>${f.stats.kos}</td><td>${Math.round(f.stats.dmg)}</td></tr>`).join('');
-  $('mtime').textContent = 'Match time: ' + mmss(game.elapsed);
+  $('stats').innerHTML = rows.map(f => `<tr class="${f === w ? 'win' : ''}"><td><span class="dot" style="background:${f.col.cap}"></span>${f.col.name}${tagOf(f) ? ` (${vs ? tagOf(f) : 'you'})` : ''}</td><td>${f.stats.kos}</td><td>${Math.round(f.stats.dmg)}</td></tr>`).join('');
+  const tags = [...new Set(game.fighters.map(tagOf))].sort((a, b) => (a === 'CPU') - (b === 'CPU') || a.localeCompare(b));
+  $('mtime').textContent = 'Match time: ' + mmss(game.elapsed) + (vs ? '  \u00b7  Wins: ' + tags.map(t => `${t} ${game.tally[t] || 0}`).join(' \u00b7 ') : '');
+  $('charBtn').textContent = vs ? 'Change Players' : 'Change Character';
   ui.spect.classList.remove('show'); ui.victory.classList.add('show'); syncTouchUI(); $('againBtn').focus({ preventScroll: true });
 }
 function fillResults(pre, reached, victory) {
@@ -2437,6 +2640,20 @@ function drawUICanvases(t) {
       drawMush(c, 32, 57, 0.72, k, p);
     });
   }
+  if (ui.lobby.classList.contains('show')) {
+    if (((t * 2) | 0) !== lobby.padTick) { lobby.padTick = (t * 2) | 0; const n = padState.filter(p => p.connected).length; if (n !== lobby.pads) { lobby.pads = n; renderLobby(); } }
+    ui.lobby.querySelectorAll('.slot').forEach((b, i) => {
+      const c = b.querySelector('canvas').getContext('2d'), k = b.dataset.c, v = lobby.slots[k], hu = isHumanSlot(k);
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 64, 64);
+      const p = basePose(); p.blink = ((t + i) % 3.3) < 0.12;
+      const since = (performance.now() - (lobby.pop[k] || -9999)) / 1000;
+      if (hu) { const h = Math.abs(Math.sin(t * 5)); p.bob = -h * 6 - (since < 0.3 ? (0.3 - since) * 40 : 0); p.eyes = 'happy'; p.mouth = 'grin'; p.armF = [18, -36]; p.armB = [-18, -36]; }
+      else p.sy = 1 + Math.sin(t * 3 + i) * 0.03;
+      c.globalAlpha = v === 'off' ? 0.25 : 1;
+      c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(16, 55, 32, 4);
+      drawMush(c, 32, 57, 0.72, k, p); c.globalAlpha = 1;
+    });
+  }
   if (ui.victory.classList.contains('show')) drawPortrait(ui.winCv, ui.winCv.dataset.c, t);
   if (ui.champ.classList.contains('show')) drawPortrait(ui.champCv, ui.champCv.dataset.c, t);
 }
@@ -2447,6 +2664,7 @@ function drawUICanvases(t) {
 let last = performance.now(), acc = 0;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  pollPads();
   if (game.slowT > 0) { game.slowT -= dt; game.timeScale = game.slowT > 0 ? 0.35 : 1; }
   if (game.zoom.t > 0) game.zoom.t -= dt;
   if (game.flash > 0) game.flash -= dt;
@@ -2477,7 +2695,7 @@ if (hot) hot.snapshot(() => ({ color: game.playerColor, difficulty: game.difficu
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
 
 // testing hook (console)
-window.MushMash = { game, CONFIG, startArcade, startClassic, toMenu, setupRound, VERSION };
+window.MushMash = { game, CONFIG, startArcade, startClassic, toMenu, setupRound, openLobby, lobby, padState, VERSION };
 }
 </script>
 </body>

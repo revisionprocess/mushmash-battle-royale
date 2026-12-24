@@ -7,10 +7,78 @@ mark the same snapshots.
 
 | Version | Play | Summary |
 |---|---|---|
+| V5 | `versions/v5/index.html` | Versus: local multiplayer for up to 4 players (keyboard halves and game controllers) |
 | V4 | `versions/v4/index.html` | Charged attacks, dive bomb, Boredom Storms and Bombs, high score and results screen |
 | V3 | `versions/v3/index.html` | Directional combat: punch, kicks, uppercut, head stomp, block priority, Sword and Super Jump |
 | V2 | `versions/v2/index.html` | 10-round Arcade mode to the Red Castle, new moveset, retro pixel look |
 | V1 | `versions/v1/index.html` | Original prototype |
+
+---
+
+## V5 — Local Multiplayer (Versus)
+
+### Changelog
+**New Versus mode** (main menu → *Versus*). Up to four players fight on one screen. CPUs fill any
+empty spots, and you can click a spot to switch its CPU on or off.
+
+| Player | Move / jump / block | Attack |
+|---|---|---|
+| P1 | W A S D | Space |
+| P2 | Arrow keys | / |
+| Game controllers (up to 4) | Stick or d-pad; A/Y jump; shoulders or Down block | X/B (Start pauses) |
+
+- **Joining:** press your attack key (or A on a controller) to join. Left/right picks a mushroom
+  and down leaves. Enter or Start begins the fight. You need at least one player and two
+  mushrooms in total.
+- **Rules:** a match plays like Quick Battle (3 minutes, last mushroom standing, sudden death on a
+  tie), and the CPU level comes from the Easy/Normal/Hard buttons.
+- **Labels:** every human gets a P1–P4 marker over their head and in the HUD, and CPUs are
+  labelled CPU. The announcer calls out who is out and who wins.
+- **Results:** shows the winner ("P2 wins!"), each mushroom's stats, and a **win tally** that
+  carries over between rematches. The tally resets when the line-up changes.
+  - *Play Again* (or Enter, or A on a controller) starts a rematch with the same players.
+  - *Change Players* goes back to the Versus screen.
+- **Single player gains extra controls:** WASD and game controllers now also work in Arcade and
+  Quick Battle. The arrow keys and Space work exactly as before.
+
+### Design decisions to review
+- **P2 attacks with `/`, not Cmd** (the request suggested Cmd).
+  - Cmd+W closes the tab and Cmd+Q quits the browser, which is easy to hit mid-fight.
+  - macOS also stops reporting other keys' releases while Cmd is held, so moves would stick.
+  - `/` sits right above the arrow keys on most keyboards.
+  - The keys are listed in `CONFIG.controls.keysets`, so they can be changed in one place.
+- **Controllers were added** so 3–4 players can play, and because two people on one laptop keyboard
+  can hit "ghosting", where the keyboard drops some keys while many are held. The Versus screen
+  mentions this.
+- **Controller tap-jump:** pushing the stick up jumps, the same as ↑ on the keyboard, so Up +
+  attack still gives the short-hop uppercut. A/Y also jump without aiming.
+- **Press-to-join lobby** instead of fixed seats: whoever presses first becomes P1, then P2, and
+  so on. Each player's controls are shown on their card.
+- **Versus uses the Quick Battle rules and arena**, including power-ups and Boredom hazards
+  scaled to the chosen CPU level. With 2 or 3 fighters they start spread out across the arena.
+- **The match continues when one player is knocked out.** The "You're out" bar and its restart
+  shortcut only appear once every human is out, so nobody can restart a fight that others are
+  still playing.
+- **Touch** drives P1 in Versus. Versus is designed for keyboard and controllers.
+
+### Testing (headless Chromium, real key presses; controllers simulated through the Gamepad API)
+- Lobby: joining with Space, / and controller A; picking mushrooms with A/D, the arrows and the
+  stick; leaving with Down; clicking spots between CPU and empty. Starting with nobody joined
+  shows a hint.
+- In a match:
+  - P1 (WASD) and P2 (arrows) move in opposite directions at the same time.
+  - ↑ jumps only P2.
+  - Space attacks only P1, and / attacks only P2.
+  - Controllers move (stick and d-pad), attack (X), jump (A) and block (RB). Start pauses and
+    resumes.
+- Knocking out one player keeps the match going with no spectator bar. The last one standing
+  gets "P3 WINS!", the results show P1/P2/P3/CPU labels, and the tally reads 1, then 1–1 after a
+  rematch. *Change Players* keeps the lobby; Esc returns to the menu.
+- Single player: arrows, WASD and touch all move and attack. Quick Battle shows "YOU WIN!", the
+  spectator bar and Play Again.
+- The V4 and V3 combat suites give identical results: 5 / 10 / 15 damage, power-ups, dive bomb,
+  bomb and storm timings. Older versions still load. No JavaScript errors.
+- Layout: the lobby fits at 1366×768, 1024×600 and 740×360 (phone held sideways).
 
 ---
 

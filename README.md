@@ -19,10 +19,19 @@ A four-mushroom arcade platform fighter that runs in the browser. It's a single 
 | Land on a head | Head stomp (20, unblockable) |
 | Esc / Enter | Pause / confirm |
 
-Touch controls appear automatically on phones and tablets.
+Touch controls appear automatically on phones and tablets. Playing alone, WASD and game controllers work too.
 
 - **Arcade:** 10 rounds of tougher opponents, Boredom Storms and Bombs, and a lava-filled finale at the Red Castle. Your high score is saved in the browser.
 - **Quick Battle:** a single 3-minute free-for-all.
+- **Versus (local multiplayer):** up to 4 players on one screen, with CPUs filling any empty spots. A win tally carries over between rematches.
+
+| Player | Move / jump / block | Attack |
+|---|---|---|
+| P1 | W A S D | Space |
+| P2 | Arrow keys | / |
+| Controllers | Stick or d-pad; A jumps; shoulders block | X or B (Start pauses) |
+
+In the Versus screen, press your attack key to join, left/right to pick a mushroom, and down to leave.
 - **Power-ups:** A Giant · B Blaster · C Sword · D Speed & Super Jump.
 
 ## Project layout
